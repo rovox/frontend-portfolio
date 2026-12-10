@@ -8,6 +8,6 @@ technologies:
   - Data Analysis
 githubUrl: https://colab.research.google.com/drive/1G9W8uy1sIiUtR6apEuJu6EKuziyt42N2
 category: web
-order: 8
+order: 12
 tags: [web]
 ---

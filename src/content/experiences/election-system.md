@@ -10,7 +10,9 @@ technologies:
   - Frontend Development
   - Secure Flows
   - Web Application
-order: 9
+order: 10
+featured: false
+summary: "Frontend for the UMSS virtual elections web app (Flask)."
 tags: [university, web]
 ---
 

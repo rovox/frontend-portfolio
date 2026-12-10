@@ -9,6 +9,6 @@ technologies:
   - XP
 githubUrl: https://github.com/IVER-15-07/ohSansi
 category: web
-order: 7
+order: 10
 tags: [web]
 ---

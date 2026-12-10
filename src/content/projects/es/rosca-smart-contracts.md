@@ -1,6 +1,6 @@
 ---
-title: Contratos inteligentes ROSCA
-description: Sistema de contratos inteligentes con lógica financiera implementada en Solidity, auditado con detección de patrones de vulnerabilidad asistida por IA.
+title: "Simulación Celestia Evolve y contrato ROSCA"
+description: "Simulación educativa del ecosistema modular de Celestia con Evolve, más un contrato inteligente ROSCA (pasanaku) en Solidity/Foundry protegido contra reentrancy."
 technologies:
   - Solidity
   - Celestia
@@ -10,6 +10,6 @@ technologies:
 githubUrl: https://github.com/rovox/Evolve-Taller
 blogUrl: https://medium.com/cumulo-pro/evolve-2691e56c84f2
 category: blockchain
-order: 3
+order: 8
 tags: [blockchain]
 ---

@@ -10,7 +10,9 @@ technologies:
   - Accessibility
   - Frontend Architecture
   - UI Engineering
-order: 5
+order: 6
+featured: false
+summary: "Vue → React migration of a pictogram app for assisted communication."
 tags: [professional, web]
 ---
 

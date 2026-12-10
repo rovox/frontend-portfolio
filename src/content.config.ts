@@ -39,6 +39,10 @@ const experiences = defineCollection({
     technologies: z.array(z.string()),
     tags: z.array(z.string()).default([]),
     order: z.number(),
+    /** Featured roles render in the timeline; the rest in the "prior experience" row. */
+    featured: z.boolean().default(true),
+    /** One-line achievement shown collapsed in the timeline. */
+    summary: z.string().optional(),
   }),
 });
 
@@ -52,7 +56,7 @@ const projects = defineCollection({
     liveUrl: z.string().url().optional(),
     blogUrl: z.string().url().optional(),
     preview: z.string().optional(),
-    category: z.enum(['web', 'blockchain', 'mobile', 'design']),
+    category: z.enum(['web', 'blockchain', 'mobile', 'design', 'desktop', 'data']),
     tags: z.array(z.string()).default([]),
     order: z.number(),
   }),

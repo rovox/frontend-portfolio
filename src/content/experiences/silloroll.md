@@ -11,7 +11,9 @@ technologies:
   - WhatsApp Integration
   - Git
   - MVP
-order: 6
+order: 7
+featured: false
+summary: "React Native MVP with WhatsApp purchase flows, delivered in 3 weeks."
 tags: [professional, mobile]
 ---
 

@@ -10,7 +10,9 @@ technologies:
   - Accessibility
   - Frontend Architecture
   - UI Engineering
-order: 5
+order: 6
+featured: false
+summary: "Migración de Vue a React de una app de pictogramas para comunicación asistida."
 tags: [professional, web]
 ---
 

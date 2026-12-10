@@ -11,7 +11,9 @@ technologies:
   - XP
   - Laravel 8
   - PostgreSQL
-order: 7
+order: 8
+featured: false
+summary: "Modular React 19 frontend for a school olympiad platform (Scrum/XP)."
 tags: [university, web]
 ---
 

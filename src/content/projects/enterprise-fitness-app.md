@@ -1,6 +1,6 @@
 ---
-title: FORGEX — Enterprise Fitness App
-description: Enterprise fitness application built with Clean Architecture and DDD, featuring AI-powered workout generation across 15+ functional domains.
+title: "4Checks — Fitness & Health App"
+description: "Fitness/health app in Flutter built with Clean Architecture and BLoC at Tilinka, with AI-powered workout generation."
 technologies:
   - Flutter
   - Dart
