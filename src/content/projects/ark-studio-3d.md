@@ -13,4 +13,10 @@ preview: /previews/arkmusic3d.webp
 category: web
 order: 3
 tags: [web]
+role: "Frontend & Flutter Developer (intern)"
+year: "2025 – 2026"
+context: "3D web experience built at Tilinka."
+contributions:
+  - "Built the 3D web experience with Three.js/WebGL."
+  - "Optimized WebGL rendering (animations, effects) for stable performance on the client servers."
 ---

@@ -43,6 +43,9 @@ const experiences = defineCollection({
     featured: z.boolean().default(true),
     /** One-line achievement shown collapsed in the timeline. */
     summary: z.string().optional(),
+    /** Optional local photo for the career timeline (path under /public). */
+    image: z.string().startsWith('/').optional(),
+    imageAlt: z.string().optional(),
   }),
 });
 
@@ -59,6 +62,17 @@ const projects = defineCollection({
     category: z.enum(['web', 'blockchain', 'mobile', 'design', 'desktop', 'data']),
     tags: z.array(z.string()).default([]),
     order: z.number(),
+    /* Project window (ProyectoVentana): every block is optional and only renders when present. */
+    role: z.string().optional(),
+    year: z.string().optional(),
+    /** Up to 3 extra local images (paths under /public) after the main preview. */
+    gallery: z.array(z.string().startsWith('/')).max(3).optional(),
+    problem: z.string().optional(),
+    result: z.object({ value: z.string(), label: z.string() }).optional(),
+    contributions: z.array(z.string()).max(3).optional(),
+    challenge: z.string().optional(),
+    /** Client, sector and starting situation. */
+    context: z.string().optional(),
   }),
 });
 
@@ -70,6 +84,9 @@ const education = defineCollection({
     period: z.string(),
     location: z.string(),
     order: z.number(),
+    /** Optional local photo for the career timeline (path under /public). */
+    image: z.string().startsWith('/').optional(),
+    imageAlt: z.string().optional(),
   }),
 });
 
@@ -79,7 +96,9 @@ const leadership = defineCollection({
     role: z.string(),
     organization: z.string(),
     year: z.string(),
-    image: z.string().optional(), // TODO: event photos — see LeadershipSection.astro
+    /** Optional local photo for the career timeline (path under /public). */
+    image: z.string().startsWith('/').optional(),
+    imageAlt: z.string().optional(),
     order: z.number(),
   }),
 });

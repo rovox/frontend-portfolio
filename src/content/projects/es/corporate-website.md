@@ -12,4 +12,11 @@ preview: /previews/tilinkapage.webp
 category: web
 order: 7
 tags: [web]
+role: "Desarrollador Frontend y Flutter (pasante)"
+year: "2025 – 2026"
+context: "Sitio corporativo de Tilinka, su principal embudo de conversión para más de 500 clientes mensuales."
+contributions:
+  - "Construí el frontend del sitio corporativo en React."
+  - "Optimicé el renderizado de React (re-renders, animaciones, efectos) para un rendimiento estable en los servidores del cliente."
+  - "Configuré parte del servidor del sitio."
 ---

@@ -5,4 +5,15 @@ technologies: ["NestJS", "React", "MySQL", "GitHub Actions"]
 category: "web"
 order: 1
 tags: ["web"]
+role: "Technology Consultant & Full-Stack Developer"
+year: "2026"
+context: "H&S Tecnologías: about 10 people across 3 branches (sales, technicians, accounting and management)."
+problem: "Operations ran on WhatsApp and paper notes, with no shared real-time data."
+result:
+  value: "3"
+  label: "branches running the ERP in production, ~10 users"
+contributions:
+  - "Designed, built and shipped the ERP (NestJS, React, MySQL) as the only developer."
+  - "Per-branch inventory, quotes and sales, technical job scheduling and a finance module with daily cash closing."
+  - "Backend and frontend tests, CI with GitHub Actions and deployment on Hostinger."
 ---

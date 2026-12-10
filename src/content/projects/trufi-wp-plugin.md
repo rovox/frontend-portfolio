@@ -6,4 +6,10 @@ liveUrl: "https://trufi.app/"
 category: "web"
 order: 5
 tags: ["web"]
+role: "Web Developer (volunteer)"
+year: "2026"
+context: "Trufi Association, an NGO."
+contributions:
+  - "Built a WordPress plugin (PHP) that publishes public-transit line information."
+  - "Converting the NGO's website to bilingual (ES/EN) and maintaining its WordPress."
 ---

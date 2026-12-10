@@ -12,4 +12,11 @@ preview: /previews/tilinkapage.webp
 category: web
 order: 7
 tags: [web]
+role: "Frontend & Flutter Developer (intern)"
+year: "2025 – 2026"
+context: "Tilinka's corporate site, its main conversion funnel for more than 500 monthly clients."
+contributions:
+  - "Built the corporate site frontend in React."
+  - "Optimized React rendering (re-renders, animations, effects) for stable performance on the client servers."
+  - "Configured part of the site's server."
 ---

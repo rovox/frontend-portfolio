@@ -11,4 +11,11 @@ githubUrl: https://github.com/IVER-15-07/ohSansi
 category: web
 order: 10
 tags: [web]
+role: "Desarrollador Frontend"
+year: "2025"
+context: "Proyecto universitario."
+contributions:
+  - "Refactoricé el frontend hacia una arquitectura modular y escalable en React 19."
+  - "Trabajé con Scrum y XP para cumplir los hitos iterativos de entrega."
+  - "Apoyé problemas del backend con Laravel 8 y PostgreSQL."
 ---

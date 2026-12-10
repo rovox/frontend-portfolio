@@ -9,4 +9,13 @@ technologies:
 category: mobile
 order: 11
 tags: [mobile]
+role: "Desarrollador Mobile"
+year: "2025"
+result:
+  value: "3 semanas"
+  label: "para entregar el MVP funcional, con APK"
+contributions:
+  - "Construí la UI móvil completa con React Native y Expo."
+  - "Integré flujos de contacto por WhatsApp con mensajes de compra dinámicos."
+  - "Configuré la generación del APK y el flujo de control de versiones."
 ---
