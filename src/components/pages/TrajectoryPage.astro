@@ -1,0 +1,70 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { getLocalizedCollection } from '../../i18n/content';
+import { useTranslations } from '../../i18n/ui';
+
+const locale = Astro.currentLocale;
+const t = useTranslations(locale);
+const [experiences, education, leadership] = await Promise.all([
+  getLocalizedCollection('experiences', locale),
+  getLocalizedCollection('education', locale),
+  getLocalizedCollection('leadership', locale),
+]);
+
+const groups = [
+  { title: t('experience.title'), entries: experiences.map((entry) => ({
+    entry, title: entry.data.role, place: entry.data.company, period: entry.data.period,
+  })) },
+  { title: t('education.title'), entries: education.map((entry) => ({
+    entry, title: entry.data.degree, place: entry.data.institution, period: entry.data.period,
+  })) },
+  { title: t('leadership.title'), entries: leadership.map((entry) => ({
+    entry, title: entry.data.role, place: entry.data.organization, period: entry.data.year,
+  })) },
+];
+const timeline = await Promise.all(groups.map(async ({ title, entries }) => ({
+  title,
+  entries: await Promise.all(entries.map(async ({ entry, ...details }) => {
+    const { Content } = await render(entry);
+    return { ...details, Content };
+  })),
+})));
+---
+
+<Layout title={t('page.trajectory')}>
+  <div class="container editorial-page">
+    <h1>{t('page.trajectory')}</h1>
+    {timeline.map(({ title, entries }) =>
+      <section class="timeline-group">
+        <h2>{title}</h2>
+        <ol class="timeline">
+          {entries.map(({ title, place, period, Content }) => (
+            <li>
+              <article class="glass-card">
+                <p class="period">{period}</p>
+                <h3>{title}</h3>
+                <p class="place">{place}</p>
+                <div class="body"><Content /></div>
+              </article>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+  </div>
+</Layout>
+
+<style>
+  .timeline-group { margin-block: 2.5rem; }
+  .timeline { display: grid; gap: 1rem; list-style: none; margin: 1rem 0 0 0.45rem; padding-inline-start: 1.65rem; border-inline-start: 2px solid var(--accent); }
+  li { position: relative; }
+  li::before { content: ''; position: absolute; inset: 1.5rem auto auto -2.05rem; width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--bg); }
+  article { padding: clamp(1rem, 3vw, 1.75rem); max-width: 52rem; }
+  .period { color: var(--accent); font-size: 0.9rem; font-weight: 700; }
+  h3 { margin-block: 0.25rem; }
+  .place, .body { color: var(--muted); }
+  .body { line-height: 1.6; }
+  .body :global(p), .body :global(ul) { margin-block: 0.7rem; }
+  .body :global(ul) { padding-inline-start: 1.2rem; }
+</style>

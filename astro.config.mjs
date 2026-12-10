@@ -1,6 +1,5 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
 
 import cloudflare from '@astrojs/cloudflare';
 
@@ -16,13 +15,9 @@ export default defineConfig({
     defaultLocale: 'en',
     routing: { prefixDefaultLocale: false },
   },
-  integrations: [react()],
   // Optimize images at build time (sharp) — no runtime Cloudflare Images binding needed.
   adapter: isVercel ? undefined : cloudflare({ imageService: 'compile' }),
   vite: {
-    ssr: {
-      noExternal: ['react', 'react-dom'],
-    },
     optimizeDeps: {
       exclude: [
         'astro/virtual-modules/transitions-router.js',

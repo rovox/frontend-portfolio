@@ -33,54 +33,6 @@ const rendered = await Promise.all(
   </Carousel>
 </SectionWrapper>
 
-<script>
-import { defineModule } from '../utils/lifecycle';
-import { gsap, ScrollTrigger } from '../utils/gsap-config';
-import { prefersReducedMotion } from '../utils/reduced-motion';
-
-  defineModule('education', () => {
-    const triggers: ScrollTrigger[] = [];
-
-    function init() {
-      if (prefersReducedMotion()) {
-        gsap.set('#education .carousel-root', { opacity: 1, y: 0 });
-        return;
-      }
-
-      const tween = gsap.fromTo(
-        '#education .carousel-root',
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.7,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#education',
-            start: 'top 75%',
-            once: true,
-          },
-        }
-      );
-      if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
-    }
-
-    if ((window as any).__portfolioLoaderDone) {
-      init();
-    } else {
-      const handler = () => {
-        init();
-        requestAnimationFrame(() => ScrollTrigger.refresh());
-      };
-      window.addEventListener('preloader:done', handler, { once: true });
-    }
-
-    return () => {
-      triggers.forEach((t) => t.kill());
-      triggers.length = 0;
-    };
-  });
-</script>
 
 <style>
   .education-card {

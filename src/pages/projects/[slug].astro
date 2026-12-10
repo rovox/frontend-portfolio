@@ -1,0 +1,12 @@
+---
+import ProjectDetailPage from '../../components/pages/ProjectDetailPage.astro';
+import { getLocalizedCollection } from '../../i18n/content';
+
+export async function getStaticPaths() {
+  const projects = await getLocalizedCollection('projects', 'en');
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+const { project } = Astro.props;
+---
+
+<ProjectDetailPage {project} />

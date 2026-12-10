@@ -1,18 +1,18 @@
 ---
-import { FORMSPREE_ENDPOINT, GITHUB_URL, LINKEDIN_URL, MEDIUM_URL } from '../config';
+import { SITE_URL, FORMSPREE_ENDPOINT, GITHUB_URL, LINKEDIN_URL, MEDIUM_URL } from '../config';
 import { useTranslations, localizePath } from '../i18n/ui';
 
 const t = useTranslations(Astro.currentLocale);
-const home = localizePath('/', Astro.currentLocale);
+const contactPath = localizePath('/contact/', Astro.currentLocale);
 ---
 
 <section id="contact" class="section contact-section">
   <div class="container contact-container">
     <!-- CTA Glass Card -->
     <div class="cta-card glass-card">
-      <span class="cta-icon" aria-hidden="true">🚀</span>
 
-      <h2 class="cta-title">{t('contact.title')}</h2>
+
+      <h1 class="cta-title">{t('page.contact')}</h1>
 
       <p class="cta-desc">
         {t('contact.desc')}
@@ -58,20 +58,22 @@ const home = localizePath('/', Astro.currentLocale);
 
         <!-- Honeypot -->
         <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
-        <input type="hidden" name="_next" value={`${home}?submitted=1#contact`} />
+        <input type="hidden" name="_next" value={new URL(`${contactPath}?submitted=1#contact`, SITE_URL).href} />
 
         <p class="form-privacy">
           {t('contact.privacy')}
         </p>
 
-        <button type="submit" class="btn btn-primary contact-submit">
+        <button type="submit" class="btn btn-primary contact-submit" data-sending={t('contact.sending')}>
           {t('contact.send')}
         </button>
       </form>
 
-      <p class="form-success" hidden>
+      <p class="form-success" role="status" hidden>
         {t('contact.success')}
       </p>
+
+      <p class="form-error" role="alert" hidden>{t('contact.error')}</p>
 
       <!-- Social Links inside CTA card -->
       <nav class="cta-socials" aria-label={t('contact.socials')}>
@@ -94,85 +96,46 @@ const home = localizePath('/', Astro.currentLocale);
   </div>
 </section>
 
-<!-- Form success detection script -->
-<script is:inline>
-  (function() {
-    var params = new URLSearchParams(window.location.search);
-    if (params.get('submitted') === '1') {
-      var banner = document.querySelector('.form-success');
-      if (banner) banner.removeAttribute('hidden');
-      var form = document.querySelector('.contact-form');
-      if (form) form.style.display = 'none';
-      history.replaceState({}, '', window.location.pathname + window.location.hash);
-    }
-  })();
-</script>
-
 <script>
   import { defineModule } from '../utils/lifecycle';
-  import { gsap, ScrollTrigger } from '../utils/gsap-config';
-  import { prefersReducedMotion } from '../utils/reduced-motion';
 
-  defineModule('contact', () => {
-    const triggers: ScrollTrigger[] = [];
-    let pendingPreloaderCleanup: (() => void) | null = null;
+  defineModule('contact-form', () => {
+    const form = document.querySelector<HTMLFormElement>('.contact-form');
+    const success = document.querySelector<HTMLElement>('.form-success');
+    const error = document.querySelector<HTMLElement>('.form-error');
+    const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (!form || !success || !error || !button) return;
 
-    function initAnimations() {
-      if (prefersReducedMotion()) {
-        gsap.set(
-          ['.cta-title', '.cta-desc', '.contact-form'],
-          { opacity: 1, y: 0, scale: 1 },
-        );
-        return;
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    if (new URL(location.href).searchParams.get('submitted') === '1') success.hidden = false;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+      success.hidden = true;
+      error.hidden = true;
+      const label = button.textContent;
+      button.disabled = true;
+      button.textContent = button.dataset.sending ?? label;
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+          signal,
+        });
+        if (!response.ok) throw new Error('Contact request failed');
+        form.reset();
+        success.hidden = false;
+      } catch {
+        if (!signal.aborted) error.hidden = false;
+      } finally {
+        button.textContent = label;
+        button.disabled = false;
       }
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#contact',
-          start: 'top 72%',
-          once: true,
-        },
-      });
-
-      if (tl.scrollTrigger) triggers.push(tl.scrollTrigger);
-
-      tl.fromTo(
-        '.cta-title',
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: 0.7 },
-      )
-        .fromTo(
-          '.cta-desc',
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.6 },
-          '-=0.35',
-        )
-        .fromTo(
-          '.contact-form',
-          { opacity: 0, y: 20 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.5,
-          },
-          '-=0.15',
-        );
-    }
-
-    if ((window as any).__portfolioLoaderDone) {
-      initAnimations();
-    } else {
-      const handler = () => initAnimations();
-      window.addEventListener('preloader:done', handler, { once: true });
-      pendingPreloaderCleanup = () => window.removeEventListener('preloader:done', handler);
-    }
-
-    return () => {
-      triggers.forEach((st) => st.kill());
-      triggers.length = 0;
-      pendingPreloaderCleanup?.();
-      pendingPreloaderCleanup = null;
-    };
+    }, { signal });
+    return () => listeners.abort();
   });
 </script>
 
@@ -206,9 +169,9 @@ const home = localizePath('/', Astro.currentLocale);
   }
 
   .cta-title {
-    font-family: var(--font-mono);
-    font-size: var(--fs-headline-lg);
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 7vw, 5rem);
+    font-weight: 400;
     color: var(--primary);
     line-height: 1.15;
     opacity: 1;
@@ -351,7 +314,7 @@ const home = localizePath('/', Astro.currentLocale);
   }
 
   .cta-social-link:hover {
-    background: rgba(0, 242, 255, 0.1);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
     color: var(--primary);
   }
 

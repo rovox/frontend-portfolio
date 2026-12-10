@@ -85,24 +85,8 @@ const carouselId = `carousel-${id}`;
     }
   }
 
-  /*
-   * Active card: full brightness, neon cyan border + dual glow.
-   */
   .carousel-track > :global(*)[data-active] {
-    filter: brightness(1) saturate(1);
-    border-color: var(--primary-container) !important;
-    box-shadow:
-      0 0 24px rgba(0, 242, 255, 0.18),
-      0 0 60px rgba(0, 242, 255, 0.06);
-  }
-
-  /*
-   * Inactive cards: dimmed and slightly desaturated.
-   */
-  .carousel-track > :global(*):not([data-active]) {
-    filter: brightness(0.5) saturate(0.55);
-    border-color: var(--border) !important;
-    box-shadow: none;
+    border-color: var(--accent);
   }
 
   /* ── Indicators ────────────────────────────────── */
@@ -148,29 +132,10 @@ const carouselId = `carousel-${id}`;
   .carousel-dot.active {
     background: var(--primary-container);
     border-color: var(--primary-container);
-    box-shadow: 0 0 12px rgba(0, 242, 255, 0.55);
-    transform: scale(1.3);
-    animation: carousel-dot-pulse 2s ease-in-out infinite;
-  }
-
-  @keyframes carousel-dot-pulse {
-    0%,
-    100% {
-      box-shadow: 0 0 12px rgba(0, 242, 255, 0.55);
-    }
-    50% {
-      box-shadow: 0 0 22px rgba(0, 242, 255, 0.75);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .carousel-dot.active {
-      animation: none;
-    }
-
-    .carousel-track {
-      scroll-behavior: auto;
-    }
+    .carousel-track { scroll-behavior: auto; }
   }
 </style>
 
@@ -447,13 +412,7 @@ const carouselId = `carousel-${id}`;
         }
       }
 
-      if ((window as any).__portfolioLoaderDone) {
-        init();
-      } else {
-        window.addEventListener('preloader:done', init, {
-          once: true,
-        });
-      }
+      init();
 
       /* ── Cleanup ──────────────────────────────────── */
 

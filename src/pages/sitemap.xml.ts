@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { getCollection } from 'astro:content';
 import { SITE_URL } from '../config';
 
 export const prerender = true;
@@ -7,11 +8,19 @@ export const prerender = true;
 const pages = [
   { path: '/', priority: '1.0' },
   { path: '/about/', priority: '0.7' },
+  { path: '/projects/', priority: '0.8' },
+  { path: '/trajectory/', priority: '0.8' },
+  { path: '/contact/', priority: '0.7' },
 ];
 
-export const GET: APIRoute = () => {
+export const GET: APIRoute = async () => {
+  const projects = await getCollection('projects');
+  const projectPages = projects.map(({ id }) => ({
+    path: `/projects/${encodeURIComponent(id)}/`,
+    priority: '0.6',
+  }));
   const lastmod = new Date().toISOString().split('T')[0];
-  const urls = pages.flatMap(({ path, priority }) => {
+  const urls = [...pages, ...projectPages].flatMap(({ path, priority }) => {
     const en = `${SITE_URL}${path}`;
     const es = `${SITE_URL}/es${path}`;
     const alts = `

@@ -1,0 +1,46 @@
+---
+import { useTranslations } from '../i18n/ui';
+
+const t = useTranslations(Astro.currentLocale);
+---
+<label>
+  <span>{t('theme.label')}</span>
+  <select data-theme-select>
+    <option value="system">{t('theme.system')}</option>
+    <option value="light">{t('theme.light')}</option>
+    <option value="dark">{t('theme.dark')}</option>
+  </select>
+</label>
+
+<script>
+  import { defineModule } from '../utils/lifecycle';
+
+  defineModule('theme', () => {
+    const controls = [...document.querySelectorAll<HTMLSelectElement>('[data-theme-select]')];
+    const scheme = matchMedia('(prefers-color-scheme: dark)');
+    const listeners = new AbortController();
+    const { signal } = listeners;
+
+    function apply(mode: string) {
+      document.documentElement.dataset.themeMode = mode;
+      document.documentElement.dataset.theme = mode === 'system' ? (scheme.matches ? 'dark' : 'light') : mode;
+      for (const control of controls) control.value = mode;
+    }
+
+    const current = () => document.documentElement.dataset.themeMode ?? 'system';
+    apply(current());
+    scheme.addEventListener('change', () => apply(current()), { signal });
+    for (const control of controls) {
+      control.addEventListener('change', () => {
+        apply(control.value);
+        try { localStorage.setItem('theme', control.value); } catch { /* Apply for this page. */ }
+      }, { signal });
+    }
+    return () => listeners.abort();
+  });
+</script>
+
+<style>
+  label { display: flex; gap: 0.4rem; align-items: center; color: var(--muted); font-size: 0.875rem; }
+  select { min-height: 44px; padding: 0.35rem; background: var(--surface); color: var(--text); border: 1px solid var(--outline); border-radius: var(--radius-sm); font: inherit; }
+</style>

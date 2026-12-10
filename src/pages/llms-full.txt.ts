@@ -21,6 +21,9 @@ export const GET: APIRoute = async () => {
     `> ${summary.short}`,
     '',
     `Site: ${summary.site}`,
+    `Projects: ${summary.site}/projects/ · ${summary.site}/es/projects/`,
+    `Career: ${summary.site}/trajectory/ · ${summary.site}/es/trajectory/`,
+    `Contact: ${summary.site}/contact/ · ${summary.site}/es/contact/`,
     `Email: ${summary.email}`,
     `CV (EN): ${summary.cv.en}`,
     `CV (ES): ${summary.cv.es}`,
@@ -37,6 +40,7 @@ export const GET: APIRoute = async () => {
     '',
     ...projects.sort(byOrder).flatMap((p) => [
       `### ${p.data.title}`,
+      `Details: ${summary.site}/projects/${p.id}/`,
       p.data.description,
       `Technologies: ${p.data.technologies.join(', ')}`,
       ...(p.data.liveUrl ? [`Live: ${p.data.liveUrl}`] : []),

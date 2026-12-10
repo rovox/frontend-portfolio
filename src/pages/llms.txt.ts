@@ -17,6 +17,9 @@ export const GET: APIRoute = async () => {
     '',
     `- [Home](${summary.site}/): experience, projects, skills, education, leadership and contact.`,
     `- [About](${summary.site}/about/): biography and focus areas.`,
+    `- [Projects](${summary.site}/projects/) · [Proyectos](${summary.site}/es/projects/)`,
+    `- [Career](${summary.site}/trajectory/) · [Trayectoria](${summary.site}/es/trajectory/)`,
+    `- [Contact](${summary.site}/contact/) · [Contacto](${summary.site}/es/contact/)`,
     `- [Versión en español](${summary.site}/es/): the same portfolio in Spanish (also /es/about/).`,
     `- [Full content for LLMs](${summary.site}/llms-full.txt): every project, role and skill in plain text.`,
     '',
@@ -29,7 +32,7 @@ export const GET: APIRoute = async () => {
     '',
     ...projects.map(
       (p) =>
-        `- ${p.data.liveUrl ? `[${p.data.title}](${p.data.liveUrl})` : p.data.title}: ${p.data.description}`,
+        `- [${p.data.title}](${summary.site}/projects/${p.id}/): ${p.data.description}`,
     ),
     '',
     '## Profiles',

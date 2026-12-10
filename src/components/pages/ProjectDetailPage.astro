@@ -1,0 +1,18 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import ProjectDetail from './ProjectDetail.astro';
+import { localizePath, useTranslations } from '../../i18n/ui';
+
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+const t = useTranslations(Astro.currentLocale);
+---
+
+<Layout title={project.data.title} description={project.data.description}>
+  <article class="container editorial-page">
+    <a class="btn btn-ghost" href={localizePath('/projects/', Astro.currentLocale)}>{t('page.projects')}</a>
+    <h1>{project.data.title}</h1>
+    <ProjectDetail {project} />
+  </article>
+</Layout>

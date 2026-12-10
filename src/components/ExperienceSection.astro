@@ -48,55 +48,6 @@ const rendered = await Promise.all(
   </Carousel>
 </SectionWrapper>
 
-<script>
-import { defineModule } from '../utils/lifecycle';
-import { gsap, ScrollTrigger } from '../utils/gsap-config';
-import { prefersReducedMotion } from '../utils/reduced-motion';
-
-  defineModule('experience', () => {
-    const triggers: ScrollTrigger[] = [];
-
-    function init() {
-      if (prefersReducedMotion()) {
-        gsap.set('#experience .carousel-root', { opacity: 1, y: 0 });
-        return;
-      }
-
-      // Fade the whole carousel section as one unit.
-      const tween = gsap.fromTo(
-        '#experience .carousel-root',
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#experience',
-            start: 'top 70%',
-            once: true,
-          },
-        }
-      );
-      if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
-    }
-
-    if ((window as any).__portfolioLoaderDone) {
-      init();
-    } else {
-      const handler = () => {
-        init();
-        requestAnimationFrame(() => ScrollTrigger.refresh());
-      };
-      window.addEventListener('preloader:done', handler, { once: true });
-    }
-
-    return () => {
-      triggers.forEach((t) => t.kill());
-      triggers.length = 0;
-    };
-  });
-</script>
 
 <style>
   /* Card internals (layout is handled by Carousel) */

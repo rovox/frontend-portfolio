@@ -1,5 +1,5 @@
 ---
-import { useTranslations } from '../i18n/ui';
+import { localizePath, useTranslations } from '../i18n/ui';
 import type { CollectionEntry } from 'astro:content';
 import Card from './ui/Card.astro';
 import Tag from './ui/Tag.astro';
@@ -30,9 +30,8 @@ function repoName(url: string): string {
 
 <section class="section" id="work">
   <div class="container">
-    <h2 class="section-title section-title--scanner">
+    <h2 class="section-title">
       {t('projects.title')}
-      <span class="scanner-line" aria-hidden="true"></span>
     </h2>
     <p class="section-note">{t('projects.note')}</p>
 
@@ -43,7 +42,7 @@ function repoName(url: string): string {
           <img src={project.data.preview} alt="" class="project-preview" width="960" height="458" loading="lazy" decoding="async" />
         )}
         <Tag variant="primary">{project.data.category.toUpperCase()}</Tag>
-        <h3>{project.data.title}</h3>
+        <h3><a href={localizePath(`/projects/${project.id}/`, Astro.currentLocale)}>{project.data.title}</a></h3>
         <p class="card-desc">{project.data.description}</p>
         <div class="tags">
           {project.data.technologies.map((tech) => (
@@ -86,94 +85,10 @@ function repoName(url: string): string {
       </Card>
     ))}
   </Carousel>
+  <a class="btn btn-ghost" href={localizePath('/projects/', Astro.currentLocale)}>{t('page.projects')}</a>
   </div>
 </section>
 
-<script>
-import { defineModule } from '../utils/lifecycle';
-import { gsap, ScrollTrigger } from '../utils/gsap-config';
-import { prefersReducedMotion } from '../utils/reduced-motion';
-
-  defineModule('projects', () => {
-    const triggers: ScrollTrigger[] = [];
-
-    function init() {
-      if (prefersReducedMotion()) {
-        gsap.set('#work .carousel-root', { opacity: 1, y: 0 });
-        const scannerLineReduced = document.querySelector('#work .scanner-line');
-        if (scannerLineReduced) {
-          gsap.set(scannerLineReduced, { opacity: 1, scaleX: 1 });
-        }
-        return;
-      }
-
-      // Fade the whole carousel section as one unit.
-      const tween = gsap.fromTo(
-        '#work .carousel-root',
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#work',
-            start: 'top 70%',
-            once: true,
-          },
-        }
-      );
-      if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
-
-      // ── Scanner sweep on section title ──
-      const scannerLine = document.querySelector('#work .scanner-line');
-      if (scannerLine) {
-        const scannerFrom = gsap.fromTo(
-          scannerLine,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            duration: 0.6,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: '#work',
-              start: 'top 80%',
-              toggleActions: 'play none none none',
-            },
-          },
-        );
-        if (scannerFrom.scrollTrigger) triggers.push(scannerFrom.scrollTrigger);
-
-        const scannerTo = gsap.to(scannerLine, {
-          opacity: 0,
-          duration: 0.4,
-          delay: 0.6,
-          scrollTrigger: {
-            trigger: '#work',
-            start: 'top 80%',
-            toggleActions: 'play none none none',
-          },
-        });
-        if (scannerTo.scrollTrigger) triggers.push(scannerTo.scrollTrigger);
-      }
-    }
-
-    if ((window as any).__portfolioLoaderDone) {
-      init();
-    } else {
-      const handler = () => {
-        init();
-        requestAnimationFrame(() => ScrollTrigger.refresh());
-      };
-      window.addEventListener('preloader:done', handler, { once: true });
-    }
-
-    return () => {
-      triggers.forEach((t) => t.kill());
-      triggers.length = 0;
-    };
-  });
-</script>
 
 <style>
   .project-card {
@@ -184,17 +99,6 @@ import { prefersReducedMotion } from '../utils/reduced-motion';
     transition: border-color 0.3s ease;
   }
 
-  .scanner-line {
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: var(--primary-container);
-    transform: scaleX(0);
-    transform-origin: left;
-    opacity: 0.8;
-  }
 
   .section-title--scanner {
     position: relative;
@@ -276,7 +180,7 @@ import { prefersReducedMotion } from '../utils/reduced-motion';
   }
 
   .project-btn:hover {
-    box-shadow: 0 0 14px rgba(0, 242, 255, 0.25);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
   }
 
   .project-btn svg {

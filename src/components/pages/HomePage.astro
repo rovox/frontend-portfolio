@@ -2,17 +2,13 @@
 import Layout from '../../layouts/Layout.astro';
 import HeroSection from '../HeroSection.astro';
 import SkillsSection from '../SkillsSection.astro';
-import ExperienceSection from '../ExperienceSection.astro';
 import ProjectsSection from '../ProjectsSection.astro';
 import EducationSection from '../EducationSection.astro';
 import LeadershipSection from '../LeadershipSection.astro';
-import ContactSection from '../ContactSection.astro';
 import AtAGlance from '../AtAGlance.astro';
-import Marquee from '../effects/Marquee.astro';
-import LazyTideEffect from '../Hero3D/LazyTideEffect.tsx';
 import { getSummary } from '../../data/summary';
 import { SITE_URL } from '../../config';
-import { useTranslations } from '../../i18n/ui';
+import { useTranslations, localizePath } from '../../i18n/ui';
 import { getLocalizedCollection } from '../../i18n/content';
 
 // ParallaxLayer removed from hero — the transformed wrapper breaks
@@ -30,17 +26,16 @@ const [skills, experiences, projects, education, leadership] = await Promise.all
   getLocalizedCollection('leadership', locale),
 ]);
 
-const techs = [...new Set([...projects, ...experiences].flatMap((e) => e.data.technologies))];
-const half = Math.ceil(techs.length / 2);
 const stats = [
   { value: experiences.length, suffix: '+', label: t('glance.stat.roles') },
   { value: projects.length, suffix: '+', label: t('glance.stat.projects') },
-  { value: techs.length, suffix: '+', label: t('glance.stat.tech') },
+  { value: new Set([...projects, ...experiences].flatMap((entry) => entry.data.technologies)).size, suffix: '+', label: t('glance.stat.tech') },
   { value: leadership.length, label: t('glance.stat.leadership') },
 ];
 ---
 
 <Layout
+  splash
   title={t('meta.title')}
   description={summary.short}
   jsonLd={projects.map((p) => ({
@@ -53,15 +48,36 @@ const stats = [
     ...(p.data.liveUrl ? { url: p.data.liveUrl } : {}),
   }))}
 >
-  <LazyTideEffect client:only="react" />
   <HeroSection />
-  <ExperienceSection items={experiences} />
+  <section class="section" id="experience">
+    <div class="container">
+      <h2 class="section-title">{t('page.trajectory')}</h2>
+      {experiences.slice(0, 2).map(({ data }) => <p>{data.role} · {data.company}</p>)}
+      <a class="btn btn-ghost" href={localizePath('/trajectory/', locale)}>{t('page.fullCareer')}</a>
+    </div>
+  </section>
   <ProjectsSection items={projects} />
-  <Marquee items={techs.slice(0, half)} label={t('marquee.a')} />
-  <Marquee items={techs.slice(half)} reverse label={t('marquee.b')} />
   <SkillsSection items={skills} />
   <EducationSection items={education} />
   <LeadershipSection items={leadership} />
   <AtAGlance stats={stats} />
-  <ContactSection />
+  <section class="section" id="contact">
+    <div class="container">
+      <h2 class="section-title">{t('contact.title')}</h2>
+      <p class="section-note">{t('contact.desc')}</p>
+      <p class="form-confirmation" data-legacy-confirmation role="status" hidden>{t('contact.success')}</p>
+      <a class="btn btn-primary" href={localizePath('/contact/', locale)}>{t('page.contact')}</a>
+    </div>
+  </section>
 </Layout>
+
+<script>
+  import { defineModule } from '../../utils/lifecycle';
+
+  defineModule('legacy-contact-confirmation', () => {
+    const confirmation = document.querySelector<HTMLElement>('[data-legacy-confirmation]');
+    if (confirmation && new URL(location.href).searchParams.get('submitted') === '1') {
+      confirmation.hidden = false;
+    }
+  });
+</script>

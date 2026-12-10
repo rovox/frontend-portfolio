@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { useTranslations } from '../../i18n/ui';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  previewOnly?: boolean;
+}
+const { project, previewOnly = false } = Astro.props;
+const { data } = project;
+const t = useTranslations(Astro.currentLocale);
+const Content = previewOnly ? null : (await render(project)).Content;
+const links = [
+  { href: data.githubUrl, label: data.githubUrl?.includes('colab.research.google.com') ? 'Colab' : t('projects.githubAria') },
+  { href: data.liveUrl, label: t('projects.live') },
+  { href: data.blogUrl, label: t('projects.blogAria') },
+];
+---
+
+{data.preview?.startsWith('/') && !data.preview.startsWith('//') &&
+  <img class="preview" src={data.preview} width="960" height="458" alt="" loading="lazy" decoding="async" />}
+<p>{data.description}</p>
+<ul class="technologies" aria-label={t('page.technologies')}>
+  {data.technologies.map((technology) => <li>{technology}</li>)}
+</ul>
+{Content && <div class="markdown"><Content /></div>}
+{links.some(({ href }) => href) && <ul class="links">
+  {links.map(({ href, label }) => href && <li><a class="btn btn-ghost" {href}>{label}</a></li>)}
+</ul>}
+
+<style>
+  .preview { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); margin-block: 1rem; }
+  p, .markdown { max-width: 72ch; line-height: 1.7; }
+  .markdown :global(p), .markdown :global(ul), .markdown :global(h2), .markdown :global(h3) { margin-block: 0.85rem; }
+  .markdown :global(ul) { padding-inline-start: 1.3rem; }
+  .markdown :global(a) { text-decoration: underline; }
+  .technologies, .links { display: flex; flex-wrap: wrap; gap: 0.55rem; list-style: none; margin-block: 1.1rem; }
+  .technologies li { background: var(--surface-high); padding: 0.3rem 0.65rem; border-radius: var(--radius-full); }
+</style>
