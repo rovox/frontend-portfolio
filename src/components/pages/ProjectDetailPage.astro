@@ -10,9 +10,16 @@ const t = useTranslations(Astro.currentLocale);
 ---
 
 <Layout title={project.data.title} description={project.data.description}>
-  <article class="container editorial-page">
-    <a class="btn btn-ghost" href={localizePath('/projects/', Astro.currentLocale)}>{t('page.projects')}</a>
-    <h1>{project.data.title}</h1>
-    <ProjectDetail {project} />
+  <article class="container editorial-page project-page">
+    <a class="btn bevel back" href={localizePath('/projects/', Astro.currentLocale)}><span aria-hidden="true">←</span> {t('page.projects')}</a>
+    <div class="window glass">
+      <ProjectDetail {project} level={1} />
+    </div>
   </article>
 </Layout>
+
+<style>
+  .back { border-radius: var(--radius-full); margin-bottom: 1rem; }
+  .window { padding: clamp(1rem, 3vw, 2rem); border-radius: var(--radius-xl); }
+  .window:hover, .window:focus-within { transform: none; }
+</style>

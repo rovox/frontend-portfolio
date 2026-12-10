@@ -9,43 +9,85 @@ import { useTranslations, localizePath } from '../i18n/ui';
 
 const locale = Astro.currentLocale;
 const t = useTranslations(locale);
-const { name, lang, city, country } = getSummary(locale);
+const { name, city, country, email } = getSummary(locale);
+const year = new Date().getFullYear();
+/* Images 2 and 3 of the viewer (Main.dc.html): local project captures. */
+const captures = ['/previews/arkmusic3d.webp', '/previews/tilinkapage.webp'];
+const facts = [
+  { label: t('hero.specialty'), value: 'Web · Mobile · Data' },
+  { label: 'Stack', value: 'Astro · TypeScript · Python' },
+  { label: t('about.location'), value: `${city}, ${country}` },
+  { label: t('hero.available'), value: t('hero.languages') },
+];
 ---
 
 <section id="home" class="section hero">
   <div class="container hero-grid">
     <div class="hero-copy">
       <ContourUpper class="contour contour-upper" aria-hidden="true" />
-      <p class="role">{t('splash.role')}</p>
+      <p class="role bevel">{t('splash.role')}</p>
       <h1>{name}</h1>
-      <p class="intro">{lang === 'es' ? 'Desarrollo productos web, móviles y de datos.' : 'I build web, mobile and data products.'}</p>
+      <p class="intro">{t('hero.intro')}</p>
       <div class="actions">
-        <a class="btn btn-primary" href={localizePath('/projects/', locale)}>{t('page.projects')}</a>
-        <a class="btn btn-ghost" href={localizePath('/contact/', locale)}>{t('page.contact')}</a>
+        <a class="btn chrome" href={localizePath('/projects/', locale)}>{t('page.projects')}</a>
+        <a class="btn bevel" href={localizePath('/contact/', locale)}>{t('page.contact')}</a>
       </div>
       <ContourLower class="contour contour-lower" aria-hidden="true" />
     </div>
-    <figure class="portrait">
-    <div class="stage">
-    <Stage class="stage-art" aria-hidden="true" />
-    <div class="hero-photo">
-      <span class="portrait-fallback" aria-hidden="true">JV</span>
-      <Picture src={photo} alt={t('hero.photoAlt')} widths={[360, 580, 800]}
-        sizes="(max-width: 720px) 80vw, 36vw" formats={['avif', 'webp']}
-        fallbackFormat="jpg" loading="eager" fetchpriority="high" decoding="async" onerror="this.hidden = true" />
-    </div>
-    </div>
-      <figcaption>
-        <a class="profile-link" href={localizePath('/about/', locale)}>{lang === 'es' ? 'Perfil' : 'Profile'}</a>
+    <div class="hero-media">
+      <figure class="stage" data-hero-viewer>
+        <Stage class="stage-art" aria-hidden="true" />
+        <div class="hero-photo">
+          <span class="portrait-fallback" aria-hidden="true">JV</span>
+          <div class="slide" data-slide>
+            <Picture src={photo} alt={t('hero.photoAlt')} widths={[360, 580, 800]}
+              sizes="(max-width: 720px) 80vw, 36vw" formats={['avif', 'webp']}
+              fallbackFormat="jpg" loading="eager" fetchpriority="high" decoding="async" onerror="this.hidden = true" />
+          </div>
+          {captures.map((src) => (
+            <div class="slide capture" data-slide hidden>
+              <img {src} alt={t('hero.imageWork')} width="960" height="458" loading="lazy" decoding="async" />
+            </div>
+          ))}
+        </div>
+        <div class="dots" data-dots hidden>
+          {[1, 2, 3].map((n) => (
+            <button type="button" aria-label={`${t('hero.showImage')} ${n}`} aria-pressed={n === 1 ? 'true' : 'false'}><i></i></button>
+          ))}
+        </div>
+      </figure>
+      <div class="profile glass morph-a">
+        <a class="profile-link" href={localizePath('/about/', locale)}>
+          <span>{t('hero.profile')}</span><span class="profile-year">{year}</span>
+        </a>
         <dl>
-          <div><dt>{lang === 'es' ? 'Especialidad' : 'Specialty'}</dt><dd>Web · Mobile · Data</dd></div>
-          <div><dt>Stack</dt><dd>Astro · TypeScript · Python</dd></div>
-          <div><dt>{t('about.location')}</dt><dd>{city}, {country}</dd></div>
+          {facts.map(({ label, value }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+          <div class="fact-email"><dt>{t('hero.email')}</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>
         </dl>
-      </figcaption>
-    </figure>
+      </div>
+    </div>
   </div>
 </section>
+
+<script>
+  import { defineModule } from '../utils/lifecycle';
+
+  defineModule('hero-viewer', () => {
+    const viewer = document.querySelector<HTMLElement>('[data-hero-viewer]');
+    const dots = viewer?.querySelector<HTMLElement>('[data-dots]');
+    if (!viewer || !dots) return;
+    const slides = [...viewer.querySelectorAll<HTMLElement>('[data-slide]')];
+    const buttons = [...dots.querySelectorAll<HTMLButtonElement>('button')];
+    const listeners = new AbortController();
+    const show = (index: number) => {
+      slides.forEach((slide, i) => { slide.hidden = i !== index; });
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    };
+    buttons.forEach((button, i) => button.addEventListener('click', () => show(i), { signal: listeners.signal }));
+    dots.hidden = false;
+    return () => listeners.abort();
+  });
+</script>
 
 <style>
   .hero { height: 100%; min-height: 0; padding: clamp(0.5rem, 2vw, 2rem); }
@@ -54,42 +96,52 @@ const { name, lang, city, country } = getSummary(locale);
   .contour { position: absolute; width: min(90%, 28rem); height: min(13dvh, 7rem); pointer-events: none; }
   .contour-upper { top: 0; }
   .contour-lower { bottom: 0; }
-  .portrait { align-self: end; }
+  .hero-media { align-self: end; display: grid; gap: 0.75rem; }
   .stage { position: relative; display: grid; justify-items: center; align-items: end; padding-top: 1rem; }
   .stage-art { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hero-photo { width: 69%; aspect-ratio: 4 / 4.25; }
-  .intro { border-top: 1px solid var(--border); padding-top: 0.65rem; }
-  .actions { justify-content: center; }
-  .actions a { border-radius: var(--radius-full); }
-  .profile-link { font: 1.4rem Georgia, serif; padding-bottom: 0.45rem; border-bottom: 1px solid var(--border); }
-  figcaption dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0.45rem; }
-  figcaption dt { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); }
-  figcaption dd { font-size: 0.84rem; margin-top: 0.2rem; }
-  h1 { font: 400 clamp(2.5rem, 5.2vw, 5.6rem)/0.98 var(--font-display); text-wrap: balance; }
-  .role { display: inline-block; padding: 0.35rem 0.8rem; border: 1px solid var(--outline); border-radius: var(--radius-full); color: var(--accent); font-weight: 700; margin-bottom: 1.25rem; }
-  .intro { line-height: 1.65; max-width: 55ch; color: var(--muted); margin-block: 1.3rem; }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .hero-photo { max-height: 66dvh; position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; background: var(--surface-high); clip-path: polygon(0 100%, 0 19%, 9% 19%, 9% 10%, 20% 10%, 20% 0, 80% 0, 80% 10%, 91% 10%, 91% 19%, 100% 19%, 100% 100%); overflow: hidden; }
+  .hero-photo { position: relative; width: 69%; max-height: 62dvh; aspect-ratio: 4 / 5; display: grid; place-items: center; background: var(--surface-high); clip-path: polygon(0 100%, 0 19%, 9% 19%, 9% 10%, 20% 10%, 20% 0, 80% 0, 80% 10%, 91% 10%, 91% 19%, 100% 19%, 100% 100%); overflow: hidden; }
   .portrait-fallback { position: absolute; font: 400 5rem/1 var(--font-display); color: var(--muted); }
-  .hero-photo :global(picture) { position: absolute; inset: 0; }
-  .hero-photo :global(img) { width: 100%; height: 100%; display: block; object-fit: cover; }
-  .hero-photo :global(img[hidden]) { display: none; }
-  figcaption { display: grid; gap: 0.5rem; padding: 1rem; border-block: 1px solid var(--outline); background: var(--surface); }
-  figcaption span { color: var(--muted); }
+  .slide { position: absolute; inset: 0; animation: slide-in 320ms var(--ease-out); }
+  .slide[hidden] { display: none; }
+  .slide :global(picture) { position: absolute; inset: 0; }
+  .slide :global(img) { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .slide :global(img[hidden]) { display: none; }
+  .capture { background: var(--surface-high); }
+  .capture img { object-position: left top; }
+  @keyframes slide-in { from { opacity: 0; } to { opacity: 1; } }
+  .dots { display: flex; justify-content: center; gap: 0.25rem; position: relative; margin-top: 0.4rem; }
+  .dots[hidden] { display: none; }
+  .dots button { width: 44px; height: 32px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; }
+  .dots i { width: 0.6rem; height: 0.6rem; border-radius: 50%; border: 1px solid var(--outline); background: var(--surface); transition: width 200ms var(--ease-out), background 200ms ease; }
+  .dots [aria-pressed="true"] i { width: 1.5rem; border-radius: var(--radius-full); background: var(--accent); border-color: var(--accent); }
+  .intro { border-top: 1px solid var(--border); padding-top: 0.65rem; line-height: 1.65; max-width: 55ch; color: var(--muted); margin-block: 1.3rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+  .actions a { border-radius: var(--radius-full); }
+  h1 { font: 400 clamp(2.5rem, 5.2vw, 5.6rem)/0.98 var(--font-display); text-wrap: balance; }
+  .role { display: inline-block; padding: 0.35rem 0.8rem; border-radius: var(--radius-full); color: light-dark(#075a3e, var(--accent)); font-weight: 700; margin-bottom: 1.25rem; }
+  .profile { display: grid; gap: 0.5rem; padding: 0.9rem 1.1rem; }
+  .profile-link { display: flex; justify-content: space-between; align-items: baseline; font: 1.4rem Georgia, serif; padding-bottom: 0.45rem; border-bottom: 1px solid var(--border); }
+  .profile-year { font: 700 1rem var(--font-body); font-variant-numeric: tabular-nums; color: var(--muted); }
+  .profile dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; }
+  .profile dt { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); }
+  .profile dd { font-size: 0.84rem; margin-top: 0.2rem; }
+  .fact-email { grid-column: 1 / -1; padding-top: 0.4rem; border-top: 1px solid var(--border); }
+  .fact-email a { font-weight: 600; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.2em; }
+
+  /* MovilA order: images → role → title → phrase → facts → actions */
   @media (max-width: 720px) {
-    .hero-grid { grid-template-columns: 1fr; grid-template-rows: auto minmax(0,1fr); gap: 0.7rem; padding-inline: 0.45rem; }
-    h1 { font-size: clamp(1.85rem, 8vw, 3.2rem); }
-    .hero-copy { padding-top: 1.9rem; }
-    .contour-upper { height: 1.8rem; }
+    .hero-grid { display: flex; flex-direction: column; gap: 0.55rem; padding-inline: 0.45rem; }
+    .hero-copy, .hero-media { display: contents; }
+    .stage { order: 1; padding-top: 0.4rem; }
+    .contour-upper { position: static; order: 2; height: 1.6rem; align-self: center; }
     .contour-lower { display: none; }
-    .hero-photo { max-height: 32dvh; }
-    .portrait { align-self: center; }
-    figcaption dl { grid-template-columns: repeat(2, minmax(0,1fr)); }
-    .intro { margin-block: 0.55rem; }
-    .role { margin-bottom: 0.45rem; font-size: 0.75rem; }
-    .actions { gap: 0.25rem; }
-    .actions a { min-height: 36px; padding: 0.3rem 0.45rem; font-size: 0.72rem; }
-    figcaption { padding: 0.45rem; font-size: 0.75rem; }
-    .portrait { max-width: 24rem; width: 100%; justify-self: center; }
+    .role { order: 3; margin: 0 auto; font-size: 0.75rem; }
+    h1 { order: 4; font-size: clamp(1.85rem, 8vw, 3.2rem); text-align: center; }
+    .intro { order: 5; margin: 0 auto; text-align: center; }
+    .profile { order: 6; padding: 0.5rem 0.7rem; font-size: 0.75rem; }
+    .profile dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .actions { order: 7; gap: 0.35rem; }
+    .actions a { min-height: 40px; padding: 0.35rem 0.9rem; font-size: 0.8rem; }
+    .hero-photo { max-height: 30dvh; }
   }
 </style>

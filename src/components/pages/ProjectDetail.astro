@@ -1,40 +1,148 @@
 ---
+/**
+ * Project window (ProyectoVentana.dc.html), compact. Shared by the quick-view dialog and the full page.
+ * Only fields with real data render: no placeholders, and images are optional.
+ */
 import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
-import { useTranslations } from '../../i18n/ui';
+import { useTranslations, type UIKey } from '../../i18n/ui';
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  previewOnly?: boolean;
+  /** 1 on the full page, 2 inside the quick-view dialog. */
+  level?: 1 | 2;
+  headingId?: string;
 }
-const { project, previewOnly = false } = Astro.props;
+const { project, level = 2, headingId } = Astro.props;
 const { data } = project;
 const t = useTranslations(Astro.currentLocale);
-const Content = previewOnly ? null : (await render(project)).Content;
+const Heading = level === 1 ? 'h1' : 'h2';
+const hasBody = Boolean(project.body?.trim());
+const Content = data.challenge || !hasBody ? null : (await render(project)).Content;
 const links = [
-  { href: data.githubUrl, label: data.githubUrl?.includes('colab.research.google.com') ? 'Colab' : t('projects.githubAria') },
-  { href: data.liveUrl, label: t('projects.live') },
-  { href: data.blogUrl, label: t('projects.blogAria') },
-];
+  { href: data.liveUrl, label: `${t('projects.live')} ↗` },
+  { href: data.githubUrl, label: `${data.githubUrl?.includes('colab.research.google.com') ? 'Colab' : t('projects.githubAria')} ↗` },
+  { href: data.blogUrl, label: `${t('projects.blogAria')} ↗` },
+].filter((link): link is { href: string; label: string } => Boolean(link.href));
+const main = data.preview?.startsWith('/') && !data.preview.startsWith('//') ? data.preview : undefined;
+const thumbs = data.gallery ?? [];
+const meta = [
+  { label: t('project.role'), value: data.role },
+  { label: t('project.year'), value: data.year },
+  { label: t('project.stack'), value: data.technologies.join(' · ') },
+].filter((item): item is { label: string; value: string } => Boolean(item.value));
+const hasMedia = Boolean(main || thumbs.length);
+const hasSide = Boolean(data.context || data.problem || data.result);
+const hasChallenge = Boolean(data.challenge || Content);
 ---
 
-{data.preview?.startsWith('/') && !data.preview.startsWith('//') &&
-  <img class="preview" src={data.preview} width="960" height="458" alt="" loading="lazy" decoding="async" />}
-<p>{data.description}</p>
-<ul class="technologies" aria-label={t('page.technologies')}>
-  {data.technologies.map((technology) => <li>{technology}</li>)}
-</ul>
-{Content && <div class="markdown"><Content /></div>}
-{links.some(({ href }) => href) && <ul class="links">
-  {links.map(({ href, label }) => href && <li><a class="btn btn-ghost" {href}>{label}</a></li>)}
-</ul>}
+<header class:list={['pw-head', { 'has-controls': level === 2 }]}>
+  <span class="chip chrome">{t(`category.${data.category}` as UIKey)}</span>
+  <Heading id={headingId} class="pw-title ctype">{data.title}</Heading>
+  <p class="pw-lede">{data.description}</p>
+</header>
+
+<div class="pw-meta">
+  <dl>
+    {meta.map(({ label, value }) => <div><dt>{label} ·</dt><dd>{value}</dd></div>)}
+  </dl>
+  {links.length > 0 && <ul class="pw-links">
+    {links.map(({ href, label }, i) => <li><a class:list={['btn', i === 0 ? 'chrome' : 'bevel']} {href} target="_blank" rel="noopener noreferrer">{label}</a></li>)}
+  </ul>}
+</div>
+
+{(hasMedia || hasSide) && (
+  <div class:list={['pw-top', { single: !hasMedia || !hasSide }]}>
+    {hasMedia && (
+      <div class="pw-media" role="group" aria-label={t('project.gallery')}>
+        {main && <img class="liquid-frame main" src={main} width="960" height="458" alt="" loading="lazy" decoding="async" />}
+        {thumbs.length > 0 && <div class="thumbs">{thumbs.map((src) => <img class="liquid-frame" {src} width="480" height="300" alt="" loading="lazy" decoding="async" />)}</div>}
+      </div>
+    )}
+    {hasSide && (
+      <div class="pw-side">
+        {data.context && (
+          <section class="card glass morph-a">
+            <h3>{t('project.context')}</h3>
+            <p>{data.context}</p>
+          </section>
+        )}
+        {data.problem && (
+          <section class="card glass morph-b">
+            <h3>{t('project.problem')}</h3>
+            <p>{data.problem}</p>
+          </section>
+        )}
+        {data.result && (
+          <section class="card chrome morph-c result">
+            <h3>{t('project.result')}</h3>
+            <p class="result-value">{data.result.value}</p>
+            <p>{data.result.label}</p>
+          </section>
+        )}
+      </div>
+    )}
+  </div>
+)}
+
+{(Boolean(data.contributions?.length) || hasChallenge) && (
+  <div class="pw-cards">
+    {Boolean(data.contributions?.length) && (
+      <section class="card glass morph-d">
+        <h3>{t('project.contribution')}</h3>
+        <ul class="dashes">{data.contributions?.map((item) => <li>{item}</li>)}</ul>
+      </section>
+    )}
+    {hasChallenge && (
+      <section class="card glass morph-a">
+        <h3>{t('project.challenge')}</h3>
+        <div class="challenge">
+          {data.challenge ? <p>{data.challenge}</p> : Content && <div class="markdown"><Content /></div>}
+        </div>
+      </section>
+    )}
+  </div>
+)}
 
 <style>
-  .preview { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); margin-block: 1rem; }
-  p, .markdown { max-width: 72ch; line-height: 1.7; }
-  .markdown :global(p), .markdown :global(ul), .markdown :global(h2), .markdown :global(h3) { margin-block: 0.85rem; }
-  .markdown :global(ul) { padding-inline-start: 1.3rem; }
+  .pw-head { display: grid; justify-items: start; gap: 0.25rem; }
+  .pw-head.has-controls { padding-inline-end: 10.5rem; }
+  .chip { padding: 0.2rem 0.75rem; border-radius: var(--radius-full); font-size: 0.72rem; }
+  .pw-title { font: 400 clamp(1.9rem, 3.6vw, 2.8rem)/1.02 var(--font-display); margin: 0; }
+  .pw-lede { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+  .pw-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.25rem; padding-block: 0.6rem; margin-block: 0.75rem; border-block: 1px solid var(--border); }
+  .pw-meta dl { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .pw-meta dl div { display: flex; gap: 0.3rem; }
+  .pw-meta dt { color: var(--muted); }
+  .pw-meta dd { font-weight: 600; }
+  .pw-links { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; }
+  .pw-links a { border-radius: var(--radius-full); padding: 0.35rem 0.95rem; font-size: 0.78rem; }
+
+  .pw-top { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 0.7rem; }
+  .pw-top.single { grid-template-columns: minmax(0, 1fr); }
+  .pw-top.single .pw-side { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .pw-media { display: grid; gap: 0.5rem; align-content: start; }
+  .pw-media img { display: block; width: 100%; height: auto; object-fit: cover; background: var(--surface-high); border: 1px solid var(--glass-border); }
+  .main { aspect-ratio: 960 / 458; border-radius: var(--radius-xl); }
+  .single .main { max-height: 40dvh; }
+  .thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .thumbs img { aspect-ratio: 16 / 7; border-radius: var(--radius-lg); }
+  .pw-side { display: grid; gap: 0.7rem; align-content: start; }
+  .pw-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.7rem; margin-top: 0.7rem; }
+
+  .card { padding: 0.75rem 1rem; font-size: 0.88rem; line-height: 1.5; }
+  .card h3 { font: 400 1.25rem/1.1 var(--font-display); margin-bottom: 0.3rem; }
+  .result-value { font: 700 clamp(1.8rem, 3.2vw, 2.4rem)/1 var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin-block: 0.1rem 0.25rem; }
+  .dashes { list-style: none; display: grid; gap: 0.25rem; }
+  .dashes li { padding-inline-start: 1rem; text-indent: -1rem; }
+  .dashes li::before { content: '— '; color: var(--muted); }
+  .challenge { border-inline-start: 3px solid var(--accent); padding-inline-start: 0.75rem; }
+  .markdown :global(p), .markdown :global(ul) { margin-block: 0.35rem; }
+  .markdown :global(ul) { padding-inline-start: 1.1rem; }
   .markdown :global(a) { text-decoration: underline; }
-  .technologies, .links { display: flex; flex-wrap: wrap; gap: 0.55rem; list-style: none; margin-block: 1.1rem; }
-  .technologies li { background: var(--surface-high); padding: 0.3rem 0.65rem; border-radius: var(--radius-full); }
+
+  @media (max-width: 720px) {
+    .pw-head.has-controls { padding-inline-end: 0; }
+    .pw-top { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>

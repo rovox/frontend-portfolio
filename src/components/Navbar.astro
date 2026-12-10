@@ -1,6 +1,6 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
-import { CV_URL_EN, CV_URL_ES, CV_FILENAME_EN, CV_FILENAME_ES } from '../config';
+import { CV_URL_EN, CV_URL_ES, CV_FILENAME_EN, CV_FILENAME_ES, GITHUB_URL } from '../config';
 import { useTranslations, localizePath, alternatePath, toLang } from '../i18n/ui';
 
 const currentPath = Astro.url.pathname;
@@ -23,10 +23,16 @@ const active = (href: string) => currentPath === href ||
 ---
 
 <aside class="rail">
-  <a class="wordmark" href={home}>rovox</a>
+  <a class="wordmark" href={GITHUB_URL} target="_blank" rel="noopener noreferrer me"
+    aria-label={lang === 'es' ? 'rovox en GitHub (se abre en una pestaña nueva)' : 'rovox on GitHub (opens in a new tab)'}
+    title="GitHub · rovox">
+    <svg class="gh" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+    <span class="name">rovox</span>
+    <span class="ext" aria-hidden="true">↗</span>
+  </a>
   <nav aria-label={t('nav.aria')}>
     {links.map(({ href, label, icon, home: iconOnly, download }) => (
-      <a {href} {download} aria-current={active(href) && !download ? 'page' : undefined}
+      <a {href} {download} data-toast={download ? t('cv.toast') : undefined} aria-current={active(href) && !download ? 'page' : undefined}
         aria-label={iconOnly ? label : undefined} class:list={['nav-link', { 'icon-only': iconOnly }]}>
         <span class="rail-icon" set:html={icon}></span>
         {!iconOnly && <span>{label}</span>}
@@ -35,7 +41,7 @@ const active = (href: string) => currentPath === href ||
   </nav>
   <div class="preferences">
     <ThemeToggle />
-    <div class="languages">
+    <div class="languages bevel">
       {(['es', 'en'] as const).map((locale) => (
         <a href={alternatePath(currentPath, locale)} lang={locale} hreflang={locale}
           aria-current={lang === locale ? 'true' : undefined}>{locale.toUpperCase()}</a>
@@ -43,10 +49,38 @@ const active = (href: string) => currentPath === href ||
     </div>
   </div>
 </aside>
+<p class="toast bevel" role="status" aria-live="polite" data-cv-toast hidden></p>
+
+<script>
+  import { defineModule } from '../utils/lifecycle';
+
+  // zip.zip: discreet confirmation when the CV download starts.
+  defineModule('cv-toast', () => {
+    const toast = document.querySelector<HTMLElement>('[data-cv-toast]');
+    const links = document.querySelectorAll<HTMLAnchorElement>('.rail a[download]');
+    if (!toast || links.length === 0) return;
+    const listeners = new AbortController();
+    let timer = 0;
+    for (const link of links) {
+      link.addEventListener('click', () => {
+        toast.textContent = `${link.dataset.toast} ${link.download}`;
+        toast.hidden = false;
+        clearTimeout(timer);
+        timer = window.setTimeout(() => { toast.hidden = true; }, 2600);
+      }, { signal: listeners.signal });
+    }
+    return () => { listeners.abort(); clearTimeout(timer); toast.hidden = true; };
+  });
+</script>
 
 <style>
   .rail { position: fixed; inset: 0 auto 0 0; z-index: 20; width: var(--nav-rail); background: var(--surface); border-inline-end: 1px solid var(--border); display: grid; grid-template-rows: auto minmax(0,1fr) auto; justify-items: center; padding: clamp(0.35rem, 3dvh, 2rem) 0.3rem; }
-  .wordmark { font: 1.6rem/1.15 Georgia, serif; padding: 0.4rem; border-bottom: 2px solid var(--text); }
+  .wordmark { display: grid; justify-items: center; gap: 0.1rem; padding: 0.35rem 0.4rem; border-bottom: 2px solid var(--text); border-radius: var(--radius-md) var(--radius-md) 0 0; transition: background 160ms ease, color 160ms ease; }
+  .wordmark .name { font: 400 1.75rem/1 var(--font-display); letter-spacing: 0.01em; }
+  .wordmark .gh { color: var(--muted); }
+  .wordmark .ext { font-size: 0.65rem; color: var(--muted); line-height: 1; }
+  .wordmark:hover, .wordmark:focus-visible { background: var(--surface-high); }
+  .wordmark:hover .gh, .wordmark:hover .ext { color: var(--text); }
   nav { align-self: center; display: grid; gap: clamp(0px, 1.2dvh, 1rem); width: 100%; justify-items: center; }
   .nav-link { min-height: 44px; width: 100%; max-width: 5rem; padding: 0.25rem 0.15rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; color: var(--muted); font-size: clamp(0.63rem, 1.6vw, 0.73rem); border-radius: var(--radius-full); }
   .rail-icon { line-height: 0; }

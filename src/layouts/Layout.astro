@@ -123,14 +123,14 @@ const t = useTranslations(lang);
   /* Midnight Protocol — DESIGN.md authoritative spec */
   :root {
     color-scheme: light dark;
-    --bg: light-dark(#f3f7f4, #07140d);
-    --surface: light-dark(#ffffff, #13231a);
-    --surface-high: light-dark(#e1eee6, #1f3528);
-    --text: light-dark(#13231a, #e1eee6);
-    --muted: light-dark(#3f5a4b, #b0cab9);
+    --bg: light-dark(#f3f7f4, #0e0f0f);
+    --surface: light-dark(#ffffff, #171918);
+    --surface-high: light-dark(#e1eee6, #222524);
+    --text: light-dark(#13231a, #e8ecea);
+    --muted: light-dark(#3f5a4b, #a9b1ad);
     --accent: light-dark(#0a7752, #8dbba4);
-    --on-accent: light-dark(#fff, #07140d);
-    --outline: light-dark(#617d6b, #7e9a89);
+    --on-accent: light-dark(#fff, #0e0f0f);
+    --outline: light-dark(#617d6b, #7c8580);
     --error: light-dark(#9d2b25, #ffb4ab);
     --success: light-dark(#0a6545, #a8d9bb);
     --primary: var(--text);
@@ -156,6 +156,25 @@ const t = useTranslations(lang);
     --border: var(--outline-variant);
     --on-error: var(--bg);
     --error-container: color-mix(in srgb, var(--error) 12%, var(--surface));
+    /* Effects ported from zip.zip, recoloured with the green palette */
+    /* Dark mode: every stop is the same neutral, so chrome reads as a solid plate */
+    --chrome: linear-gradient(125deg,
+      light-dark(#07140d, #1c1f1e) 0%, light-dark(#16301f, #1c1f1e) 34%, light-dark(#3e6b55, #1c1f1e) 49%,
+      light-dark(#13231a, #1c1f1e) 64%, light-dark(#07140d, #1c1f1e) 100%);
+    --on-chrome: #ffffff;
+    --chrome-edge: light-dark(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.1));
+    --bevel: linear-gradient(180deg,
+      light-dark(#ffffff, #202322) 0%, light-dark(#e1eee6, #202322) 48%,
+      light-dark(#cfe5d9, #202322) 52%, light-dark(#f3f7f4, #202322) 100%);
+    --bevel-edge: light-dark(#ffffff, rgb(255 255 255 / 0.08));
+    --iso-shadow: light-dark(#cfe5d9, #2c302e);
+    --iso-shadow-active: var(--text);
+    --glass-bg: light-dark(rgb(255 255 255 / 0.72), rgb(23 25 24 / 0.82));
+    --glass-border: light-dark(rgb(141 187 164 / 0.9), rgb(255 255 255 / 0.1));
+    --glass-inset: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.05));
+    --elev-1: 0 16px 36px light-dark(rgb(19 35 26 / 0.08), rgb(0 0 0 / 0.35));
+    --elev-2: 0 22px 44px light-dark(rgb(19 35 26 / 0.14), rgb(0 0 0 / 0.5));
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     /* Typography — DESIGN.md spec */
     --font-body: 'DM Sans Variable', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, monospace;
@@ -300,18 +319,8 @@ const t = useTranslations(lang);
     font-size: var(--fs-code);
   }
 
-  /* Glass card — DESIGN.md Level 2 (Glass) */
-  .glass-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    transition: border-color var(--transition-normal), background var(--transition-normal);
-  }
-
-  .glass-card:hover {
-    border-color: var(--primary-container);
-    background: var(--surface-high);
-  }
+  /* Glass card — DESIGN.md Level 2 (Glass); effect rules live with the zip.zip utilities below */
+  .glass-card { border-radius: var(--radius-lg); }
 
   /* Buttons — DESIGN.md spec */
   .btn {
@@ -465,5 +474,97 @@ const t = useTranslations(lang);
   @keyframes theme-reveal {
     from { clip-path: circle(0 at var(--theme-x) var(--theme-y)); }
     to { clip-path: circle(var(--theme-radius) at var(--theme-x) var(--theme-y)); }
+  }
+
+  /* ─── Effects ported from zip.zip (CSS only) ─── */
+  .chrome {
+    background: var(--chrome);
+    color: var(--on-chrome);
+    border-color: transparent;
+    box-shadow: inset 0 1px 0 var(--chrome-edge), 0 8px 24px light-dark(rgb(19 35 26 / 0.18), rgb(0 0 0 / 0.4));
+  }
+  a.chrome:hover, button.chrome:hover { opacity: 0.92; color: var(--on-chrome); background: var(--chrome); }
+
+  .bevel {
+    background: var(--bevel);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    box-shadow: inset 0 1px 0 var(--bevel-edge), 0 2px 6px light-dark(rgb(19 35 26 / 0.12), rgb(0 0 0 / 0.35));
+  }
+  a.bevel:hover, button.bevel:hover { border-color: var(--text); color: var(--text); }
+
+  .ctype {
+    letter-spacing: -0.01em;
+    text-shadow: 0 1px 0 light-dark(rgb(255 255 255 / 0.9), rgb(0 0 0 / 0.6)),
+      0 4px 14px light-dark(rgb(19 35 26 / 0.18), rgb(0 0 0 / 0.45));
+  }
+
+  .glass, .glass-card {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+    border: 1.5px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-inset), inset 0 -1px 0 light-dark(rgb(19 35 26 / 0.08), rgb(0 0 0 / 0.3)), var(--elev-1);
+    transition: border-radius 320ms var(--ease-out), transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms ease;
+  }
+  .glass:hover, .glass:focus-within, .glass-card:hover, .glass-card:focus-within {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    background: var(--glass-bg);
+    box-shadow: inset 0 1px 0 var(--glass-inset), var(--elev-2);
+  }
+  dialog.glass:hover, dialog.glass:focus-within { transform: none; }
+  @media (max-width: 720px) {
+    .glass, .glass-card { -webkit-backdrop-filter: blur(10px) saturate(140%); backdrop-filter: blur(10px) saturate(140%); }
+  }
+
+  .liquid-frame {
+    overflow: hidden;
+    box-shadow: 0 14px 36px light-dark(rgb(19 35 26 / 0.12), rgb(0 0 0 / 0.4));
+    transition: border-radius 320ms var(--ease-out);
+  }
+
+  /* Organic border-radius that morphs on hover / keyboard focus */
+  .morph-a { border-radius: 32px 18px 28px 18px; }
+  .morph-a:hover, .morph-a:focus-within { border-radius: 18px 34px 18px 30px; }
+  .morph-b { border-radius: 18px 34px 18px 30px; }
+  .morph-b:hover, .morph-b:focus-within { border-radius: 30px 18px 34px 18px; }
+  .morph-c { border-radius: 26px 26px 16px 34px; }
+  .morph-c:hover, .morph-c:focus-within { border-radius: 16px 34px 26px 26px; }
+  .morph-d { border-radius: 18px 28px 34px 18px; }
+  .morph-d:hover, .morph-d:focus-within { border-radius: 34px 18px 18px 28px; }
+  .morph-0 { border-radius: 36px 56px 28px 52px; }
+  .morph-1 { border-radius: 56px 28px 52px 32px; }
+  .morph-2 { border-radius: 28px 52px 36px 56px; }
+  .morph-3 { border-radius: 52px 32px 56px 28px; }
+
+  /* Isometric folder: hard offset shadow that lifts on hover / focus */
+  .iso {
+    box-shadow: 6px 6px 0 0 var(--iso-shadow);
+    transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  }
+  .iso:hover, .iso:focus-within {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 0 var(--iso-shadow-active);
+  }
+
+  /* CV download toast */
+  .toast {
+    position: fixed;
+    inset: auto 1rem 1.25rem auto;
+    z-index: 40;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-full);
+    font-size: var(--fs-label);
+  }
+  .toast[hidden] { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+    .glass:hover, .glass:focus-within, .glass-card:hover, .glass-card:focus-within,
+    .iso:hover, .iso:focus-within { transform: none; }
   }
 </style>
