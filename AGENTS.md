@@ -21,7 +21,10 @@ El build de Cloudflare genera páginas prerenderizadas en `dist/client`. El buil
 - Inicializar Claro u Oscuro antes del primer pintado. `ThemeToggle.astro` muestra sol y luna, persiste la opción en `localStorage.theme` y aplica una transición circular respetando movimiento reducido.
 - El splash del inicio está oculto inicialmente. Solo se abre si el retrato sigue pendiente tras 150 ms. Se cierra por disponibilidad del retrato, error, Saltar, Escape o al alcanzar 1,5 s. El contenido y sus interacciones tienen un ciclo de vida propio.
 - Usar `defineModule` para scripts que deban reiniciarse con `ClientRouter` y limpiar sus listeners al cambiar de página. Mantener scroll nativo, las anclas localizadas y la preferencia de movimiento reducido.
-- Mantener enlaces reales al detalle de cada proyecto. La vista rápida usa `<dialog>`, conserva el historial y devuelve el foco al cierre.
+- Mantener enlaces reales al detalle de cada proyecto. La vista rápida usa `<dialog>`, conserva el historial, navega con anterior y siguiente respetando el filtro y devuelve el foco al cierre. `ClientRouter` vuelve a renderizar el directorio al retroceder en el historial; el foco se recupera con `restoreFocus` en `ProjectsPage.astro`.
+- La ventana de proyecto no enlaza a «Abrir proyecto»; la página `/projects/<slug>/` queda para enlaces directos y para navegar sin JavaScript. Los campos de la ventana (`role`, `year`, `context`, `problem`, `result`, `contributions`, `challenge`, `gallery`) son opcionales, solo contienen datos reales y la ventana solo muestra los que tienen valor; las imágenes también son opcionales. No hay marcadores de campos vacíos.
+- No usar botones de paginación. La trayectoria es un carril horizontal con desplazamiento nativo; los hitos admiten `image` e `imageAlt` en el Markdown.
+- Los efectos de `zip.zip` viven como utilidades globales en `Layout.astro` (`.chrome`, `.bevel`, `.ctype`, `.glass`, `.morph-*`, `.liquid-frame`, `.toast`). Ver la tabla de efectos en `DESIGN.md`.
 
 ## Datos, URLs y publicación
 

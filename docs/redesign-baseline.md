@@ -19,3 +19,13 @@ Medianas de tres cargas en frío en Chromium con 100 ms de latencia, 200 kB/s de
 | Latencia de interacción en laboratorio | 72 ms | 16 ms |
 
 Chromium verificó ambos temas a 390 y 1440 px, el menú sin JavaScript, el historial y el foco de la vista rápida, el formulario con respuestas simuladas y las salidas del splash. El artefacto incluyó 38 URLs bilingües del sitemap. Wrangler local confirmó el 404 personalizado, la redirección a barra final y la caché de recursos versionados.
+
+### Estructura del ZIP de diseño + efectos de zip.zip
+
+Mismo perfil: mediana de tres cargas en frío de `/es/` a 390 × 844, 100 ms de latencia, 200 kB/s y CPU 4×. Se midió con `encodedBodySize` de los `.js` y PerformanceObserver.
+
+| Métrica | Rediseño | Esta iteración |
+|---|---:|---:|
+| JavaScript inicial | 20,9 KiB | 19,3 KiB |
+| LCP | 1.048 ms | 844 ms |
+| CLS | 0 | 0 |
