@@ -18,7 +18,7 @@ El build de Cloudflare genera páginas prerenderizadas en `dist/client`. El buil
 ## Diseño e interacciones
 
 - Leer `DESIGN.md` antes de cambiar la interfaz. Mantener los tokens semánticos en `src/layouts/Layout.astro`. Las fuentes autoalojadas son DM Sans Variable y Pirata One.
-- Inicializar Sistema, Claro u Oscuro antes del primer pintado. `ThemeToggle.astro` sincroniza los selectores, escucha cambios de esquema y persiste la opción en `localStorage.theme`.
+- Inicializar Claro u Oscuro antes del primer pintado. `ThemeToggle.astro` muestra sol y luna, persiste la opción en `localStorage.theme` y aplica una transición circular respetando movimiento reducido.
 - El splash del inicio está oculto inicialmente. Solo se abre si el retrato sigue pendiente tras 150 ms. Se cierra por disponibilidad del retrato, error, Saltar, Escape o al alcanzar 1,5 s. El contenido y sus interacciones tienen un ciclo de vida propio.
 - Usar `defineModule` para scripts que deban reiniciarse con `ClientRouter` y limpiar sus listeners al cambiar de página. Mantener scroll nativo, las anclas localizadas y la preferencia de movimiento reducido.
 - Mantener enlaces reales al detalle de cada proyecto. La vista rápida usa `<dialog>`, conserva el historial y devuelve el foco al cierre.

@@ -24,8 +24,9 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
     </header>
     <ul class="directory">
       {projects.map(({ project, href }) => (
-        <li class="glass-card" data-page-item={project.data.category}>
+        <li class="folder" data-page-item={project.data.category}>
           <span class="folder-tab">{project.data.category}</span>
+          <div class="folder-sheet">
           <div class="folder-heading">
             <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
               <polygon points="18,5 32,12 18,19 4,12" fill="var(--accent)" stroke="var(--outline)" />
@@ -35,7 +36,8 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
             <h2><a {href}>{project.data.title}</a></h2>
           </div>
           <p>{project.data.description}</p>
-          <button type="button" class="btn btn-ghost" data-preview={href} hidden>{t('page.quickView')}</button>
+          <button type="button" class="btn btn-ghost" data-preview={href} hidden>{t('page.fullProject')} <span aria-hidden="true">→</span></button>
+          </div>
           <template data-preview-content={href}>
             <h2 id="quick-project-title">{project.data.title}</h2>
             <ProjectDetail {project} previewOnly />
@@ -130,9 +132,14 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
   .filters { display: flex; flex-wrap: wrap; gap: 0.25rem; }
   .filters [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
   ul { margin-block: 1rem; }
-  li { position: relative; padding: 0.7rem 0.9rem; display: grid; align-content: start; gap: 0.3rem; border-top-left-radius: 0; }
+  .folder { position: relative; display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+  .folder-sheet { position: relative; display: grid; align-content: start; gap: 0.5rem; padding: 0.75rem 1rem; border: 1px solid var(--outline); border-radius: 0 var(--radius-lg) var(--radius-lg) var(--radius-lg); background: linear-gradient(150deg, var(--surface), var(--surface-high)); box-shadow: 0 0.45rem 0 color-mix(in srgb, var(--accent) 16%, transparent); }
+  .folder-sheet:focus-within, .folder-sheet:hover { border-color: var(--accent); }
+  .folder-sheet button { width: 100%; justify-content: space-between; border-top: 1px solid var(--border); border-radius: 0; padding: 0.35rem 0; color: var(--text); }
+  .folder-sheet button::after { content: ''; position: absolute; inset: 0; }
+  .folder-heading a { position: relative; z-index: 1; }
   li[hidden] { display: none; }
-  .folder-tab { font-size: 0.7rem; text-transform: uppercase; color: var(--accent); }
+  .folder-tab { position: relative; z-index: 1; justify-self: start; min-width: min(7rem, 65%); padding: 0.28rem 1.75rem 0.2rem 0.7rem; margin-bottom: -1px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text); background: var(--surface); border: 1px solid var(--outline); border-bottom: 0; border-radius: 0.65rem 1.65rem 0 0; }
   .folder-heading { display: flex; gap: 0.45rem; align-items: center; }
   .folder-heading svg { flex: none; }
   .folder-heading h2 { font: 1.35rem/1.1 var(--font-display); }

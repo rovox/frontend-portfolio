@@ -1,43 +1,71 @@
 ---
 import { Picture } from 'astro:assets';
+import ContourUpper from './design/hero-contour-upper.svg';
+import ContourLower from './design/hero-contour-lower.svg';
+import Stage from './design/hero-stage.svg';
 import photo from '../assets/profesional_photo.jpg';
 import { getSummary } from '../data/summary';
-import { CV_FILENAME_EN, CV_FILENAME_ES } from '../config';
 import { useTranslations, localizePath } from '../i18n/ui';
 
 const locale = Astro.currentLocale;
 const t = useTranslations(locale);
-const { name, cvUrl, lang, city, country } = getSummary(locale);
+const { name, lang, city, country } = getSummary(locale);
 ---
 
 <section id="home" class="section hero">
   <div class="container hero-grid">
-    <div>
+    <div class="hero-copy">
+      <ContourUpper class="contour contour-upper" aria-hidden="true" />
       <p class="role">{t('splash.role')}</p>
       <h1>{name}</h1>
       <p class="intro">{lang === 'es' ? 'Desarrollo productos web, móviles y de datos.' : 'I build web, mobile and data products.'}</p>
       <div class="actions">
         <a class="btn btn-primary" href={localizePath('/projects/', locale)}>{t('page.projects')}</a>
         <a class="btn btn-ghost" href={localizePath('/contact/', locale)}>{t('page.contact')}</a>
-        <a class="btn btn-ghost" href={cvUrl} download={lang === 'es' ? CV_FILENAME_ES : CV_FILENAME_EN}>{t('hero.download')}</a>
       </div>
+      <ContourLower class="contour contour-lower" aria-hidden="true" />
     </div>
     <figure class="portrait">
+    <div class="stage">
+    <Stage class="stage-art" aria-hidden="true" />
     <div class="hero-photo">
       <span class="portrait-fallback" aria-hidden="true">JV</span>
       <Picture src={photo} alt={t('hero.photoAlt')} widths={[360, 580, 800]}
         sizes="(max-width: 720px) 80vw, 36vw" formats={['avif', 'webp']}
         fallbackFormat="jpg" loading="eager" fetchpriority="high" decoding="async" onerror="this.hidden = true" />
     </div>
-      <figcaption><span>{t('about.location')}</span><strong>{city}, {country}</strong></figcaption>
+    </div>
+      <figcaption>
+        <a class="profile-link" href={localizePath('/about/', locale)}>{lang === 'es' ? 'Perfil' : 'Profile'}</a>
+        <dl>
+          <div><dt>{lang === 'es' ? 'Especialidad' : 'Specialty'}</dt><dd>Web · Mobile · Data</dd></div>
+          <div><dt>Stack</dt><dd>Astro · TypeScript · Python</dd></div>
+          <div><dt>{t('about.location')}</dt><dd>{city}, {country}</dd></div>
+        </dl>
+      </figcaption>
     </figure>
   </div>
 </section>
 
 <style>
   .hero { height: 100%; min-height: 0; padding: clamp(0.5rem, 2vw, 2rem); }
-  .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 6rem); }
-  h1 { font: 400 clamp(3.25rem, 7vw, 7rem)/0.98 var(--font-display); text-wrap: balance; }
+  .hero-grid { display: grid; grid-template-columns: 42fr 58fr; align-items: stretch; height: 100%; width: 100%; padding: 0; gap: 1.2rem; }
+  .hero-copy { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0.5rem; }
+  .contour { position: absolute; width: min(90%, 28rem); height: min(13dvh, 7rem); pointer-events: none; }
+  .contour-upper { top: 0; }
+  .contour-lower { bottom: 0; }
+  .portrait { align-self: end; }
+  .stage { position: relative; display: grid; justify-items: center; align-items: end; padding-top: 1rem; }
+  .stage-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-photo { width: 69%; aspect-ratio: 4 / 4.25; }
+  .intro { border-top: 1px solid var(--border); padding-top: 0.65rem; }
+  .actions { justify-content: center; }
+  .actions a { border-radius: var(--radius-full); }
+  .profile-link { font: 1.4rem Georgia, serif; padding-bottom: 0.45rem; border-bottom: 1px solid var(--border); }
+  figcaption dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0.45rem; }
+  figcaption dt { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); }
+  figcaption dd { font-size: 0.84rem; margin-top: 0.2rem; }
+  h1 { font: 400 clamp(2.5rem, 5.2vw, 5.6rem)/0.98 var(--font-display); text-wrap: balance; }
   .role { display: inline-block; padding: 0.35rem 0.8rem; border: 1px solid var(--outline); border-radius: var(--radius-full); color: var(--accent); font-weight: 700; margin-bottom: 1.25rem; }
   .intro { line-height: 1.65; max-width: 55ch; color: var(--muted); margin-block: 1.3rem; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
@@ -46,12 +74,17 @@ const { name, cvUrl, lang, city, country } = getSummary(locale);
   .hero-photo :global(picture) { position: absolute; inset: 0; }
   .hero-photo :global(img) { width: 100%; height: 100%; display: block; object-fit: cover; }
   .hero-photo :global(img[hidden]) { display: none; }
-  figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 1rem; border-block: 1px solid var(--outline); background: var(--surface); }
+  figcaption { display: grid; gap: 0.5rem; padding: 1rem; border-block: 1px solid var(--outline); background: var(--surface); }
   figcaption span { color: var(--muted); }
   @media (max-width: 720px) {
-    .hero-grid { grid-template-columns: 1fr; gap: 0.7rem; padding-inline: 0.45rem; }
+    .hero-grid { grid-template-columns: 1fr; grid-template-rows: auto minmax(0,1fr); gap: 0.7rem; padding-inline: 0.45rem; }
     h1 { font-size: clamp(1.85rem, 8vw, 3.2rem); }
-    .hero-photo { max-height: 30dvh; }
+    .hero-copy { padding-top: 1.9rem; }
+    .contour-upper { height: 1.8rem; }
+    .contour-lower { display: none; }
+    .hero-photo { max-height: 32dvh; }
+    .portrait { align-self: center; }
+    figcaption dl { grid-template-columns: repeat(2, minmax(0,1fr)); }
     .intro { margin-block: 0.55rem; }
     .role { margin-bottom: 0.45rem; font-size: 0.75rem; }
     .actions { gap: 0.25rem; }

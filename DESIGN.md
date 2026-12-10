@@ -17,7 +17,7 @@ La dirección verde editorial toma como referencia las seis pantallas de `Portaf
 | `--success` | `#0A6545` | `#A8D9BB` |
 | `--error` | `#9D2B25` | `#FFB4AB` |
 
-Los tokens se definen en `src/layouts/Layout.astro`. El acento claro baja ligeramente de luminosidad respecto a la maqueta para mejorar el contraste sobre superficies verdes. El tema oscuro se deriva de la paleta del ZIP. La propiedad `color-scheme` selecciona los tokens y adapta los controles nativos. El modo Sistema sigue la preferencia del navegador y las selecciones explícitas se guardan en `localStorage.theme`.
+Los tokens se definen en `src/layouts/Layout.astro`. El acento claro baja ligeramente de luminosidad respecto a la maqueta para mejorar el contraste sobre superficies verdes. El tema oscuro se deriva de la paleta del ZIP. La propiedad `color-scheme` selecciona los tokens y adapta los controles nativos. El selector solo presenta Claro (sol) y Oscuro (luna). La primera visita toma la preferencia del navegador y las selecciones explícitas se guardan en `localStorage.theme`. El cambio se revela en un círculo desde el botón pulsado. Con movimiento reducido se aplica de inmediato.
 
 DM Sans Variable se usa para lectura, navegación y controles. Pirata One se reserva para títulos editoriales. Las dos fuentes se sirven con Fontsource desde el mismo origen.
 

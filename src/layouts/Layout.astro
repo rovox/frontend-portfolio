@@ -35,11 +35,9 @@ const t = useTranslations(lang);
         const apply = (root) => {
           let stored;
           try { stored = localStorage.getItem('theme'); } catch {}
-          const mode = stored === 'light' || stored === 'dark' ? stored : 'system';
-          root.dataset.themeMode = mode;
-          root.dataset.theme = mode === 'system'
-            ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-            : mode;
+          root.dataset.theme = stored === 'light' || stored === 'dark'
+            ? stored
+            : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         };
         apply(document.documentElement);
         if (document.readyState === 'loading') {
@@ -457,4 +455,15 @@ const t = useTranslations(lang);
     display: none !important;
   }
 
+  html[data-theme-reveal]::view-transition-group(root) { animation: none; }
+  html[data-theme-reveal]::view-transition-old(root),
+  html[data-theme-reveal]::view-transition-new(root) { mix-blend-mode: normal; }
+  html[data-theme-reveal]::view-transition-old(root) { animation: none; }
+  html[data-theme-reveal]::view-transition-new(root) {
+    animation: theme-reveal 560ms cubic-bezier(.2,.65,.25,1) both;
+  }
+  @keyframes theme-reveal {
+    from { clip-path: circle(0 at var(--theme-x) var(--theme-y)); }
+    to { clip-path: circle(var(--theme-radius) at var(--theme-x) var(--theme-y)); }
+  }
 </style>
