@@ -25,5 +25,5 @@ DM Sans Variable se usa para lectura, navegación y controles. Pirata One se res
 
 - Mantener una escala de espaciado basada en 4 px y radios de 6, 10, 16 y 24 px. Usar márgenes fluidos y una sola columna cuando las tarjetas o el retrato pierdan espacio.
 - Usar `--surface` y un borde para separar las tarjetas del fondo. El foco usa un contorno visible en color de acento. Los estados de formulario añaden texto de confirmación o error.
-- Mantener controles HTML nativos y un recorrido de teclado completo. El menú móvil usa `<details>`, la vista rápida usa `<dialog>` y el enlace al detalle funciona por sí solo.
+- Mantener controles HTML nativos y un recorrido de teclado completo. La barra lateral permanece visible en escritorio y móvil, con el orden e iconos SVG del ZIP. El directorio y la trayectoria se paginan dentro de su vista. Los detalles extensos se abren en diálogos y el proyecto conserva su enlace directo.
 - El splash comparte los tokens del tema y solo aparece cuando el retrato del inicio sigue pendiente al superar el umbral. El botón Saltar, Escape y el límite de espera cierran el diálogo. Respetar `prefers-reduced-motion` en el arranque y en las transiciones.

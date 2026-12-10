@@ -172,7 +172,7 @@ const t = useTranslations(lang);
     --fs-label: 0.75rem;
 
     /* Radii — DESIGN.md spec */
-    --nav-rail: 7.5rem;
+    --nav-rail: clamp(4.25rem, 21.5vw, 6rem);
     --radius-sm: 0.375rem;
     --radius-md: 0.625rem;
     --radius-lg: 1rem;
@@ -203,7 +203,9 @@ const t = useTranslations(lang);
   }
 
   body {
-    padding-top: 70px;
+    padding-inline-start: var(--nav-rail);
+    height: 100dvh;
+    overflow: hidden;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -257,12 +259,16 @@ const t = useTranslations(lang);
 
   .page {
     position: relative;
+    height: 100dvh;
+    min-width: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
   }
+  .editorial-page { padding: clamp(0.85rem, 3.3vw, 3rem); }
 
   section[id] { scroll-margin-top: 90px; }
 
   @media (min-width: 1100px) {
-    body { padding-top: 0; padding-left: var(--nav-rail); }
     section[id] { scroll-margin-top: 1rem; }
   }
 

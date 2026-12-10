@@ -1,0 +1,64 @@
+---
+const spanish = Astro.currentLocale === 'es';
+---
+<div class="pager" data-pager-controls hidden>
+  <button type="button" class="btn btn-ghost" data-page-prev>{spanish ? 'Anterior' : 'Previous'}</button>
+  <span data-page-number role="status"></span>
+  <button type="button" class="btn btn-ghost" data-page-next>{spanish ? 'Siguiente' : 'Next'}</button>
+</div>
+
+<script>
+  import { defineModule } from '../../utils/lifecycle';
+
+  defineModule('view-pager', () => {
+    const root = document.querySelector<HTMLElement>('[data-view-pager]');
+    const controls = root?.querySelector<HTMLElement>('[data-pager-controls]');
+    const status = root?.querySelector('[data-page-number]');
+    const previous = root?.querySelector<HTMLButtonElement>('[data-page-prev]');
+    const next = root?.querySelector<HTMLButtonElement>('[data-page-next]');
+    if (!root || !controls || !status || !previous || !next) return;
+    const items = [...root.querySelectorAll<HTMLElement>('[data-page-item]')];
+    const filters = [...root.querySelectorAll<HTMLButtonElement>('[data-page-filter]')];
+    const wide = matchMedia('(min-width: 900px) and (min-height: 650px)');
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    let page = 0;
+    let category = '';
+
+    function render() {
+      const size = Number(wide.matches ? root!.dataset.pageWide : root!.dataset.pageNarrow) || 1;
+      const filtered = items.filter((item) => !category || item.dataset.pageItem === category);
+      const last = Math.max(0, Math.ceil(filtered.length / size) - 1);
+      page = Math.min(page, last);
+      const visible = new Set(filtered.slice(page * size, (page + 1) * size));
+      items.forEach((item) => { item.hidden = !visible.has(item); });
+      status!.textContent = `${page + 1} / ${last + 1}`;
+      controls!.hidden = last === 0;
+      previous!.disabled = page === 0;
+      next!.disabled = page === last;
+    }
+
+    for (const filter of filters) {
+      filter.hidden = false;
+      filter.addEventListener('click', () => {
+        category = filter.dataset.pageFilter ?? '';
+        page = 0;
+        for (const item of filters) item.setAttribute('aria-pressed', String(item === filter));
+        render();
+      }, { signal });
+    }
+    previous.addEventListener('click', () => { page--; render(); }, { signal });
+    next.addEventListener('click', () => { page++; render(); }, { signal });
+    wide.addEventListener('change', render, { signal });
+    render();
+    return () => listeners.abort();
+  });
+</script>
+
+<style>
+  .pager { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; justify-content: center; }
+  .pager[hidden] { display: none; }
+  .pager .btn { padding-inline: 0.35rem; font-size: 0.75rem; min-height: 36px; }
+  button:disabled { opacity: 0.45; }
+  span { font-size: 0.75rem; }
+</style>

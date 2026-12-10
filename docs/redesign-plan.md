@@ -20,3 +20,7 @@ Registrar cualquier cambio posterior con evidencia, fase, archivos afectados y p
 ## Estado de publicación
 
 El build de Cloudflare y la vista previa local de Wrangler pasaron. La publicación remota quedó pendiente porque Wrangler no dispone de autenticación de Cloudflare en esta sesión. Se verificó la configuración `noindex` de Vercel en el repositorio.
+
+## Corrección de estructura visual
+
+Se sustituyó el inicio apilado por una vista independiente. La barra lateral reproduce los SVG y el orden Inicio, Proyectos, Trayectoria, CV y Contacto del ZIP. Proyectos y Trayectoria usan paginación dentro de la vista. Se mantienen enlaces directos y desplazamiento de seguridad dentro del panel si el contenido supera el espacio disponible.

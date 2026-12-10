@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import ViewPager from '../ui/ViewPager.astro';
 import Layout from '../../layouts/Layout.astro';
 import { getLocalizedCollection } from '../../i18n/content';
 import { useTranslations } from '../../i18n/ui';
@@ -33,32 +34,70 @@ const timeline = await Promise.all(groups.map(async ({ title, entries }) => ({
 ---
 
 <Layout title={t('page.trajectory')}>
-  <div class="container editorial-page">
+  <div class="container editorial-page" data-view-pager data-page-wide="2" data-page-narrow="1">
     <h1>{t('page.trajectory')}</h1>
-    {timeline.map(({ title, entries }) =>
-      <section class="timeline-group">
-        <h2>{title}</h2>
-        <ol class="timeline">
-          {entries.map(({ title, place, period, Content }) => (
-            <li>
-              <article class="glass-card">
-                <p class="period">{period}</p>
-                <h3>{title}</h3>
-                <p class="place">{place}</p>
-                <div class="body"><Content /></div>
-              </article>
-            </li>
-          ))}
-        </ol>
-      </section>
-    )}
+    <div class="axis">
+      <svg class="spine" aria-hidden="true" viewBox="0 0 200 1200" preserveAspectRatio="none" fill="none" style="position: absolute; left: 50%; top: 0; width: 200px; height: 100%; transform: translateX(-50%)">
+<defs><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)"></stop><stop offset="0.5" stop-color="var(--text)"></stop><stop offset="1" stop-color="#8DBBA4"></stop></linearGradient></defs>
+<path d="M100 0 C100 60 100 100 100 150 C175 250 175 350 100 450 C25 550 25 650 100 750 C175 850 175 950 100 1050 C100 1110 100 1160 100 1200" stroke="url(#sp)" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+<path d="M100 0 C100 60 100 100 100 150 C175 250 175 350 100 450 C25 550 25 650 100 750 C175 850 175 950 100 1050 C100 1110 100 1160 100 1200" stroke="#8DBBA4" stroke-width="1" stroke-dasharray="4 6" vector-effect="non-scaling-stroke" transform="translate(14 0)"></path>
+</svg>
+    <ol class="timeline">
+      {timeline.flatMap(({ title: group, entries }) => entries.map(({ title, place, period, Content }) => (
+        <li data-page-item>
+          <article class="glass-card">
+            <p class="period">{group} · {period}</p>
+            <h2>{title}</h2>
+            <p class="place">{place}</p>
+            <button type="button" class="btn btn-ghost" data-entry-open>{t('page.quickView')}</button>
+            <dialog aria-label={title}>
+              <form method="dialog"><button class="btn btn-ghost">{t('page.close')}</button></form>
+              <h2>{title}</h2>
+              <div class="body"><Content /></div>
+            </dialog>
+          </article>
+        </li>
+      )))}
+    </ol>
+    </div>
+    <ViewPager />
   </div>
 </Layout>
 
+<script>
+  import { defineModule } from '../../utils/lifecycle';
+
+  defineModule('career-details', () => {
+    const timeline = document.querySelector('.timeline');
+    if (!timeline) return;
+    const listeners = new AbortController();
+    timeline.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      event.target.closest('[data-entry-open]')?.parentElement?.querySelector('dialog')?.showModal();
+    }, { signal: listeners.signal });
+    return () => listeners.abort();
+  });
+</script>
+
 <style>
+  .axis { position: relative; }
+  .spine { pointer-events: none; }
+  dialog { position: fixed; inset: 0; margin: auto; width: min(90vw, 42rem); max-height: 85dvh; padding: 1.25rem; border: 1px solid var(--outline); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); }
+  dialog::backdrop { background: #07140dbc; }
+  @media (min-width: 900px) {
+    .timeline { border: 0; padding: 0; margin-inline: 0; }
+    li { width: calc(50% - 3rem); }
+    li:nth-child(even) { justify-self: end; }
+    li::before { display: none; }
+  }
+  @media (max-width: 899px) { .spine { display: none; } }
+
   .timeline-group { margin-block: 2.5rem; }
   .timeline { display: grid; gap: 1rem; list-style: none; margin: 1rem 0 0 0.45rem; padding-inline-start: 1.65rem; border-inline-start: 2px solid var(--accent); }
   li { position: relative; }
+  li[hidden] { display: none; }
+  h2 { font: 1.65rem/1.1 var(--font-display); }
+  .timeline { margin-bottom: 1rem; }
   li::before { content: ''; position: absolute; inset: 1.5rem auto auto -2.05rem; width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--bg); }
   article { padding: clamp(1rem, 3vw, 1.75rem); max-width: 52rem; }
   .period { color: var(--accent); font-size: 0.9rem; font-weight: 700; }
