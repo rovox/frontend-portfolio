@@ -1,0 +1,12 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import HeroSection from '../HeroSection.astro';
+import { getSummary } from '../../data/summary';
+import { useTranslations } from '../../i18n/ui';
+
+const t = useTranslations(Astro.currentLocale);
+const summary = getSummary(Astro.currentLocale);
+---
+<Layout title={t('meta.title')} description={summary.short}>
+  <HeroSection />
+</Layout>

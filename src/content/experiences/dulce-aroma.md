@@ -10,7 +10,9 @@ technologies:
   - User Interviews
   - Prototyping
   - Figma
-order: 8
+order: 9
+featured: false
+summary: "UI/UX research and prototyping with Design Thinking."
 tags: [university, design]
 ---
 

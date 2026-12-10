@@ -1,621 +1,161 @@
 ---
-import SplitText from './effects/SplitText.astro';
-import { CV_DOWNLOAD_URL_EN } from '../config';
+import { Picture } from 'astro:assets';
+import CrispDm from './design/CrispDm.astro';
+import IsoLoop from './design/IsoLoop.astro';
+import Iridescent from './design/Iridescent.astro';
+import ContourUpper from './design/hero-contour-upper.svg';
+import ContourLower from './design/hero-contour-lower.svg';
+import photo from '../assets/portrait-tie.png';
+import { getSummary } from '../data/summary';
+import { useTranslations, localizePath } from '../i18n/ui';
+
+const locale = Astro.currentLocale;
+const t = useTranslations(locale);
+const { name, city, country, email } = getSummary(locale);
+const figs = [
+  { key: 'arch', src: '/figures/arch.svg', at: [0, 30, 46, 60, 78, 100] },
+  { key: 'ux', src: '/figures/ux.svg', at: [0, 20, 56, 100] },
+  { key: 'sdlc', src: '/figures/sdlc.svg', at: [0, 14, 32, 50, 68, 86, 100] },
+  { key: 'transformer', src: '/figures/transformer.svg', at: [0, 20, 54, 70, 100] },
+] as const;
+// Cada rótulo es visible entre dos puntos del ciclo de 9 s de la figura.
+const steps = figs.map((f) => {
+  const labels = t(`fig.${f.key}.steps` as 'fig.arch.steps').split('|');
+  return labels.map((text, i) => ({ text, from: f.at[i], to: f.at[i + 1] }));
+});
+const stepCss = steps.map((list, n) => list.map((s, i) => `@keyframes st${n}${i}{0%,${s.from}%{opacity:0}${s.from + 0.01}%,${s.to - 0.01}%{opacity:1}${s.to}%,100%{opacity:0}}`).join('')).join('');
 ---
 
 <section id="home" class="section hero">
-  <div class="container hero-container">
-
-    <!-- Label -->
-    <p class="hero-label">&lt;Computer Science Engineer /&gt;</p>
-
-    <!-- Photo + Name -->
-    <div class="hero-main">
-      <div
-        class="hero-photo"
-        role="img"
-        aria-label="Profile photo of ROVOX - Software Engineer"
-      >
-        <img
-          src="/images/profesional_photo.png"
-          alt="Jose Roberto Vargas Orellana - Software Engineer"
-          loading="eager"
-          decoding="async"
-        />
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <ContourUpper class="contour contour-upper" aria-hidden="true" />
+      <p class="role bevel reveal" style="--d:0">{t('splash.role')}</p>
+      <h1 class="reveal" style="--d:1">{name}</h1>
+      <p class="intro reveal" style="--d:2">{t('hero.intro')}</p>
+      <div class="actions reveal" style="--d:3">
+        <a class="btn chrome" href={localizePath('/projects/', locale)}>{t('page.projects')}</a>
+        <a class="btn bevel" href={localizePath('/contact/', locale)}>{t('page.contact')}</a>
       </div>
 
-      <div class="hero-info">
-        <h1 class="hero-name section-title--scanner">
-          <SplitText
-            text="JOSE ROBERTO"
-            as="span"
-            class="hero-name-line"
-            splitBy="words" />
-          <SplitText
-            text="VARGAS ORELLANA"
-            as="span"
-            class="hero-name-line"
-            splitBy="words" />
-          <span class="scanner-line" aria-hidden="true"></span>
-        </h1>
-        <p class="hero-title">Software Engineer</p>
+      <div class="profile glass morph-a reveal" style="--d:4">
+        <a class="profile-link" href={localizePath('/about/', locale)}>{t('hero.profile')}</a>
+        <dl>
+          <div><dt>{t('hero.specialty')}</dt><dd>Web · Mobile · Data</dd></div>
+          <div><dt>Stack</dt><dd>PERN · Flutter · Python/ML</dd></div>
+          <div><dt>{t('about.location')}</dt><dd>{city}, {country}</dd></div>
+          <div><dt>{t('hero.available')}</dt><dd>{t('hero.languages')}</dd></div>
+        </dl>
+        <p class="fact-email"><span>{t('hero.email')}</span><a href={`mailto:${email}`}>{email}</a></p>
+        <Iridescent class="irid-card" phase={0.4} />
+      </div>
+      <ContourLower class="contour contour-lower" aria-hidden="true" />
+    </div>
 
-        <!-- Action Buttons -->
-        <div class="hero-actions">
-          <a href="/#contact" class="btn btn-primary hero-cta-contact">
-            Contact me
-          </a>
-          <a
-            href={CV_DOWNLOAD_URL_EN}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-ghost"
-          >
-            Download CV
-          </a>
+    <div class="hero-media">
+      <div class="mosaic">
+        <div class="hero-photo">
+          <span class="portrait-fallback" aria-hidden="true">JV</span>
+          <Picture src={photo} alt={t('hero.photoAlt')} widths={[480, 800, 1100]}
+            sizes="(max-width: 720px) 100vw, 40vw" formats={['avif', 'webp']}
+            fallbackFormat="png" loading="eager" fetchpriority="high" decoding="async" onerror="this.hidden = true" />
+          <span class="ghost" aria-hidden="true">FULL·STACK</span>
+        </div>
+        <Iridescent class="irid-big" phase={0} />
+        <div class="cells">
+          {figs.map((f, i) => (
+            <figure class={`cell cell-${f.key} reveal`} style={`--d:${i + 2}`}>
+              <figcaption>{t(`fig.${f.key}` as 'fig.arch')}</figcaption>
+              <IsoLoop src={f.src} />
+              <p class="step" aria-hidden="true">{steps[i].map((st, j) => <span style={`animation-name:st${i}${j}`}>{st.text}</span>)}</p>
+              <span class="sr-only">{t(`fig.${f.key}.alt` as 'fig.arch.alt')}</span>
+            </figure>
+          ))}
+          <div class="cell cell-crisp reveal" style="--d:6"><span class="cell-label">CRISP-DM</span><CrispDm /></div>
         </div>
       </div>
     </div>
-
-    <!-- Terminal Card -->
-    <div class="hero-terminal glass-card card-glow">
-      <div class="terminal-titlebar">
-        <span class="terminal-dot" style="background:#ff5f56"></span>
-        <span class="terminal-dot" style="background:#ffbd2e"></span>
-        <span class="terminal-dot" style="background:#27c93f"></span>
-        <span class="terminal-title">zsh — jrvargas.sh</span>
-      </div>
-      <div class="terminal-body">
-        <p class="terminal-prompt">
-          <span class="prompt-arrow">&gt;</span>
-          <span class="prompt-path"> ~/about</span>
-          <span class="prompt-cmd"> cat rovox.md</span>
-        </p>
-        <p class="terminal-line">
-          <span class="line-hash">#</span> Software Engineer & Data Scientist
-        </p>
-        <p class="terminal-line">
-          <span class="line-hash">#</span> Full Stack Web/Mobile/Desktop
-        </p>
-        <p class="terminal-line">
-          <span class="line-hash">#</span> Bolivia 🇧🇴 | Open Source Advocate
-        </p>
-        <p class="terminal-line terminal-line-last">
-          <span class="line-hash">#</span> Building tools that empower developers
-        </p>
-        <p class="terminal-prompt terminal-prompt-bottom">
-          <span class="prompt-arrow">&gt;</span>
-          <span class="prompt-path"> ~/about</span>
-          <span class="cursor-blink" aria-hidden="true">&#9608;</span>
-        </p>
-      </div>
-    </div>
-
   </div>
 </section>
 
-<script>
-  import { defineModule } from '../utils/lifecycle';
-  import { gsap, ScrollTrigger } from '../utils/gsap-config';
-  import { prefersReducedMotion } from '../utils/reduced-motion';
-
-  defineModule('hero', () => {
-    const tweens: gsap.core.Tween[] = [];
-    const terminalTriggers: ScrollTrigger[] = [];
-    const pendingPreloaderCleanup: Array<() => void> = [];
-
-    const startHeroAnimation = () => {
-      // ── 1. Label ──
-      tweens.push(
-        gsap.fromTo(
-          '.hero-label',
-          { opacity: 0, y: 16 },
-          { opacity: 1, y: 0, duration: 0.6, delay: 0.15 },
-        ),
-      );
-
-      // ── 2. Photo ──
-      tweens.push(
-        gsap.fromTo(
-          '.hero-photo',
-          { opacity: 0, scale: 0.85 },
-          { opacity: 1, scale: 1, duration: 0.9, delay: 0.35 },
-        ),
-      );
-
-      // ── 3. Name words stagger ──
-      tweens.push(
-        gsap.fromTo(
-          '.hero-name .split-item',
-          { opacity: 0, y: 36, filter: 'blur(8px)' },
-          {
-            opacity: 1,
-            y: 0,
-            filter: 'blur(0px)',
-            duration: 1.2,
-            stagger: 0.09,
-            delay: 0.5,
-            ease: 'power3.out',
-          },
-        ),
-      );
-
-      // ── 4. Title (Software Engineer) ──
-      tweens.push(
-        gsap.fromTo(
-          '.hero-title',
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.7, delay: 1.0 },
-        ),
-      );
-
-      // ── 5. Terminal — typewriter-like staggered fades ──
-      tweens.push(
-        gsap.fromTo(
-          '.terminal-prompt:first-child',
-          { opacity: 0, x: -8 },
-          { opacity: 1, x: 0, duration: 0.35, delay: 1.2 },
-        ),
-      );
-      tweens.push(
-        gsap.fromTo(
-          '.terminal-line',
-          { opacity: 0, x: -8 },
-          {
-            opacity: 1,
-            x: 0,
-            duration: 0.3,
-            stagger: 0.12,
-            delay: 1.45,
-          },
-        ),
-      );
-      tweens.push(
-        gsap.fromTo(
-          '.terminal-prompt-bottom',
-          { opacity: 0, x: -8 },
-          { opacity: 1, x: 0, duration: 0.35, delay: 1.85 },
-        ),
-      );
-
-      // ── 6. Buttons fade up ──
-      tweens.push(
-        gsap.fromTo(
-          '.hero-actions .btn',
-          { opacity: 0, y: 24 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.55,
-            stagger: 0.1,
-            delay: 1.65,
-          },
-        ),
-      );
-
-      // ── 7. Scanner sweep on main title ──
-      const scannerLine = document.querySelector('.hero .scanner-line');
-      if (scannerLine) {
-        tweens.push(
-          gsap.fromTo(
-            scannerLine,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              duration: 0.6,
-              ease: 'power2.out',
-              delay: 1.2,
-            },
-          ),
-          gsap.to(scannerLine, {
-            opacity: 0,
-            duration: 0.4,
-            delay: 1.8,
-          }),
-        );
-      }
-    };
-
-    // ── Terminal journey: lift → viewport center → hold → fade before skills ──
-    const initTerminalAnimation = () => {
-      const terminal = document.querySelector('.hero-terminal') as HTMLElement | null;
-      if (!terminal) return;
-
-      // Pin the terminal when its center reaches the viewport center.
-      // It stays centered while the rest of the page scrolls,
-      // and releases right before the experience section.
-      terminalTriggers.push(
-        ScrollTrigger.create({
-          trigger: '.hero-terminal',
-          start: 'center center',
-          endTrigger: '#experience',
-          end: 'top 65%',
-          pin: true,
-          pinSpacing: false,
-        }),
-      );
-
-      // Fade out as the experience section approaches — the content
-      // "loses visibility" before the next section takes over.
-      const fadeTween = gsap.to(terminal, {
-        opacity: 0,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#experience',
-          start: 'top 80%',
-          end: 'top 60%',
-          scrub: 0.3,
-        },
-      });
-      if (fadeTween.scrollTrigger) terminalTriggers.push(fadeTween.scrollTrigger);
-    };
-
-    // ── Preloader lifecycle ──
-    // The terminal journey is SCROLL-DRIVEN (user-controlled motion), so it
-    // must initialize even under prefers-reduced-motion — only the autonomous
-    // entrance tweens are skipped for reduced-motion users.
-    const afterPreloader = (fn: () => void) => {
-      if ((window as any).__portfolioLoaderDone) {
-        fn();
-      } else {
-        window.addEventListener('preloader:done', fn, { once: true });
-        pendingPreloaderCleanup.push(() =>
-          window.removeEventListener('preloader:done', fn),
-        );
-      }
-    };
-
-    // Journey always initializes (pin + drift + fade are scroll-linked)
-    afterPreloader(initTerminalAnimation);
-
-    if (prefersReducedMotion()) {
-      // Reduced motion: show everything instantly, no entrance tweens
-      gsap.set(
-        [
-          '.hero-label',
-          '.hero-photo',
-          '.hero-name .split-item',
-          '.hero-title',
-          '.hero-terminal',
-          '.terminal-prompt',
-          '.terminal-line',
-          '.terminal-prompt-bottom',
-          '.hero-actions .btn',
-        ],
-        { opacity: 1, y: 0, scale: 1, filter: 'none', x: 0 },
-      );
-      const scannerLineReduced = document.querySelector('.hero .scanner-line');
-      if (scannerLineReduced) {
-        gsap.set(scannerLineReduced, { opacity: 1, scaleX: 1 });
-      }
-    } else {
-      // Entrance tweens only when motion is allowed
-      let heroStarted = false;
-      const guardedStart = () => {
-        if (heroStarted) return;
-        heroStarted = true;
-        startHeroAnimation();
-      };
-      const heroTimer = setTimeout(guardedStart, 8000);
-      pendingPreloaderCleanup.push(() => clearTimeout(heroTimer));
-      afterPreloader(() => {
-        clearTimeout(heroTimer);
-        guardedStart();
-      });
-    }
-
-    return () => {
-      tweens.forEach((t) => t.kill());
-      tweens.length = 0;
-      terminalTriggers.forEach((st) => st.kill());
-      terminalTriggers.length = 0;
-      pendingPreloaderCleanup.forEach((fn) => fn());
-      pendingPreloaderCleanup.length = 0;
-    };
-  });
-</script>
+<style is:inline set:html={stepCss}></style>
 
 <style>
-  /* ── Section overrides ── */
-  .hero {
-    min-height: 100dvh;
-    justify-content: center;
-    text-align: center;
-    padding-top: 10vh;
-    padding-bottom: 40vh; /* Suficiente espacio para la zona de olas */
+  .hero { height: 100%; min-height: 0; padding: clamp(0.5rem, 2vw, 2rem); padding-right: 0; }
+  .hero-grid { display: grid; grid-template-columns: 38fr 62fr; align-items: stretch; height: 100%; width: 100%; max-width: none; padding: 0; gap: 1.4rem; }
+  .hero-copy { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0.5rem 0 0.5rem clamp(0rem, 1.5vw, 1.5rem); }
+  .hero-media { position: relative; align-self: center; min-width: 0; }
+
+  .contour { position: absolute; left: 0; width: min(100%, 27rem); height: auto; pointer-events: none; }
+  .contour-upper { top: 0; } .contour-lower { bottom: 0; }
+
+  .mosaic { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 6px; aspect-ratio: 1.12; max-height: 84dvh; width: 100%; margin-left: auto; isolation: isolate; }
+  .hero-photo { grid-area: 1 / 1 / 3 / 3; position: relative; background: var(--surface-high); overflow: hidden; }
+  .hero-photo :global(picture), .hero-photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
+  .hero-photo :global(img[hidden]) { display: none; }
+  .portrait-fallback { position: absolute; inset: 0; display: grid; place-items: center; font: 400 5rem/1 var(--font-display); color: var(--muted); }
+  .ghost { position: absolute; left: 0.6rem; bottom: 4%; z-index: 3; writing-mode: vertical-rl; rotate: 180deg; font: 400 clamp(2rem, 4.2vw, 3.8rem)/1 var(--font-display); color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / 0.7); opacity: 0.8; pointer-events: none; }
+
+  :global(.irid-big) { position: absolute; width: 26%; left: 49%; top: 41%; z-index: 4; filter: drop-shadow(0 0.8rem 1rem rgb(0 0 0 / 0.25)); }
+
+  .cells { display: contents; }
+  .cell { position: relative; margin: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; background: var(--surface); padding: 0.2rem; }
+  .cell figcaption, .cell-label { position: absolute; top: 0.4rem; left: 0.55rem; z-index: 1; font: 0.6rem/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .cell-arch { grid-area: 1 / 3; } .cell-ux { grid-area: 2 / 3; }
+  .cell-sdlc { grid-area: 3 / 1; } .cell-transformer { grid-area: 3 / 2; } .cell-crisp { grid-area: 3 / 3; }
+  .cell-crisp :global(.crispdm) { margin: 0; }
+  .cell-label { position: absolute; top: 0.4rem; left: 0.55rem; z-index: 1; font: 0.6rem/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .cell-crisp :global(.crispdm-title) { display: none; }
+  .cell-crisp :global(figcaption) { position: static; justify-content: flex-start; padding: 0 0.55rem 0.4rem; }
+  .step, .cell-crisp :global(.crispdm-readout) { position: relative; height: 0.9rem; margin: 0; font: 600 0.62rem/0.9rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .cell-crisp :global(.crispdm-readout) { font-weight: 600; }
+  .step { padding-left: 0.55rem; }
+  .step span { position: absolute; left: 0.55rem; opacity: 0; animation: 9s linear infinite paused; }
+  .cell:global([data-ready]) .step span { animation-play-state: running; }
+  .cell:has(:global([data-paused])) .step span { animation-play-state: paused !important; }
+  @media (prefers-reduced-motion: reduce) { .step span { animation: none; } .step span:first-child { opacity: 1; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { animation: reveal-up 750ms var(--ease-out) both; animation-delay: calc(var(--d, 0) * 90ms); }
   }
+  @keyframes reveal-up { from { opacity: 0; transform: translateY(1.4rem); } to { opacity: 1; transform: none; } }
 
-  .hero .container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.5rem;
-    position: relative;
-    z-index: 1;
+  .intro { border-top: 1px solid var(--border); padding-top: 0.6rem; line-height: 1.6; max-width: 48ch; color: var(--muted); margin-block: 0.9rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .actions a { border-radius: var(--radius-full); }
+  h1 { font: 400 clamp(2.4rem, 3.9vw, 4.6rem)/0.98 var(--font-display); text-wrap: balance; }
+  .role { display: inline-block; padding: 0.35rem 0.8rem; border-radius: var(--radius-full); color: light-dark(#075a3e, var(--accent)); font-weight: 700; margin-bottom: 1.1rem; }
+
+  /* Profile: horizontal facts split by vertical rules. */
+  .profile { position: relative; margin-top: clamp(0.8rem, 2.5dvh, 1.6rem); width: min(100%, 34rem); padding: 0.7rem 0.9rem 0.6rem; font-size: 0.74rem; line-height: 1.4; }
+  .profile-link { display: block; font: 700 0.62rem/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.55rem; }
+  .profile dl { display: grid; grid-template-columns: repeat(4, auto); margin: 0; }
+  .profile dl > div { padding-inline: 0.7rem; border-left: 1px solid var(--border); min-width: 0; }
+  .profile dl > div:first-child { padding-left: 0; border-left: 0; }
+  .profile dt { font: 0.58rem/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .profile dd { margin: 0; font-weight: 600; color: var(--text); }
+  .fact-email { margin: 0.55rem 0 0; padding-top: 0.5rem; border-top: 1px solid var(--border); display: flex; gap: 0.8rem; align-items: baseline; }
+  .fact-email span { font: 0.58rem/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .fact-email a { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+  :global(.irid-card) { position: absolute; width: 4.2rem; right: -1.2rem; top: -1.8rem; }
+
+  @media (max-width: 720px) {
+    .hero { padding-right: clamp(0.5rem, 2vw, 2rem); }
+    .hero-grid { display: flex; flex-direction: column; gap: 0.55rem; padding-inline: 0.45rem; }
+    .hero-copy, .hero-media { display: contents; }
+    .contour { display: none; }
+    .mosaic { order: 1; display: flex; flex-direction: column; aspect-ratio: auto; max-height: none; }
+    .hero-photo { aspect-ratio: 1; max-height: 42dvh; width: 100%; }
+    :global(.irid-big) { display: none; }
+    .cells { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; }
+    .cell { flex: 0 0 78%; scroll-snap-align: start; aspect-ratio: 1.2; }
+    .role { order: 3; margin: 0 auto; font-size: 0.75rem; }
+    h1 { order: 4; font-size: clamp(1.85rem, 8vw, 3.2rem); text-align: center; }
+    .intro { order: 5; margin: 0 auto; text-align: center; }
+    .profile { order: 6; width: 100%; }
+    .profile dl { grid-template-columns: 1fr 1fr; row-gap: 0.5rem; }
+    .profile dl > div:nth-child(3) { padding-left: 0; border-left: 0; }
+    .actions { order: 7; gap: 0.35rem; justify-content: center; }
+    .actions a { min-height: 40px; padding: 0.35rem 0.9rem; font-size: 0.74rem; }
   }
-
-  /* ── Scanlines overlay (dark mode only) ── */
-  [data-theme="dark"] .hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 3px,
-      rgba(0, 242, 255, 0.02) 3px,
-      rgba(0, 242, 255, 0.02) 6px
-    );
-    opacity: 0.5;
-  }
-
-  /* ── Label ── */
-  .hero-label {
-    font-family: var(--font-accent);
-    font-size: var(--fs-label);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: var(--primary-container);
-    margin: 0;
-    opacity: 0.85;
-  }
-
-  /* ── Main area: photo + info ── */
-  .hero-main {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.5rem;
-  }
-
-  /* ── Photo ── */
-  .hero-photo {
-    width: auto;
-    height: 580px;
-    aspect-ratio: 1/1;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    border: 2px solid var(--primary-container);
-    box-shadow: 0 0 24px rgba(0, 242, 255, 0.12);
-    /* flex-shrink: 0; */
-    position: relative;
-  }
-
-  .hero-photo img {
-    width: 100%;
-    height: auto;
-  }
-
-
-  /* ── Name ── */
-  .hero-info {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .hero-name {
-    position: relative;
-    font-family: var(--font-mono);
-    font-size: var(--fs-display);
-    font-weight: 700;
-    line-height: 1.15;
-    color: var(--primary);
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-shadow: 0 0 20px rgba(0, 242, 255, 0.1);
-  }
-
-  .hero-name-line {
-    display: block;
-  }
-
-  .scanner-line {
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: var(--primary-container);
-    transform: scaleX(0);
-    transform-origin: left;
-    opacity: 0.8;
-  }
-
-  .hero-title {
-    font-family: var(--font-mono);
-    font-size: var(--fs-headline-md);
-    font-weight: 500;
-    color: var(--muted);
-    margin: 0.5rem 0 0;
-  }
-
-  /* ── Action Buttons ── */
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-    margin-top: 0.75rem;
-  }
-
-  /* ── Terminal Card ── */
-  .hero-terminal {
-    width: 100%;
-    max-width: 540px;
-    overflow: hidden;
-    text-align: left;
-    margin-top: 0.25rem;
-    /* No sticky — GSAP pin controls the journey (lift → center → hold → fade) */
-    position: relative;
-    z-index: 20;
-    will-change: transform, opacity;
-  }
-
-  .terminal-titlebar {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.6rem 1rem;
-    background: var(--surface-container-high);
-    border-bottom: 1px solid var(--border);
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    color: var(--muted);
-  }
-
-  .terminal-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .terminal-title {
-    margin-left: 0.25rem;
-  }
-
-  .terminal-body {
-    padding: 1rem 1.125rem;
-    font-family: var(--font-mono);
-    font-size: var(--fs-code);
-    line-height: 1.65;
-    color: var(--text);
-  }
-
-  .terminal-prompt {
-    margin: 0 0 0.75rem;
-    white-space: nowrap;
-  }
-
-  .terminal-prompt-bottom {
-    margin: 0.75rem 0 0;
-  }
-
-  .prompt-arrow {
-    color: var(--primary-container);
-  }
-
-  .prompt-path {
-    color: var(--muted);
-  }
-
-  .prompt-cmd {
-    color: var(--muted);
-  }
-
-  .terminal-line {
-    margin: 0 0 0.25rem;
-  }
-
-  .terminal-line-last {
-    margin-bottom: 0;
-  }
-
-  .line-hash {
-    color: var(--primary-container);
-    margin-right: 0.04em;
-  }
-
-  /* ── Blinking cursor ── */
-  .cursor-blink {
-    display: inline-block;
-    color: var(--primary-container);
-    animation: hero-cursor-blink 0.8s step-end infinite;
-  }
-
-  @keyframes hero-cursor-blink {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0;
-    }
-  }
-
-  /* ── Desktop: side-by-side photo + info ── */
-  @media (min-width: 720px) {
-    .hero-main {
-      flex-direction: row;
-      gap: 2.25rem;
-      text-align: left;
-    }
-
-    .hero-info {
-      align-items: flex-start;
-    }
-
-    .hero-name {
-      align-items: flex-start;
-    }
-
-    .hero-actions {
-      justify-content: flex-start;
-    }
-  }
-
-  /* ── Wide desktop: top padding tweak ── */
-  @media (min-width: 1040px) {
-    .hero {
-      padding-top: 12vh;
-      padding-bottom: 40vh;
-    }
-
-    .hero .container {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 3rem;
-      align-items: start;
-    }
-
-    .hero-main {
-      grid-column: 1;
-      gap: 3rem;
-    }
-
-    .hero-terminal {
-      grid-column: 2;
-      max-width: 400px;
-      margin-top: 0;
-    }
-
-    .hero-photo {
-      max-width: 300px;
-      height: 200px;
-    }
-  }
-
-  /* ── Reduced motion ── */
-  @media (prefers-reduced-motion: reduce) {
-    .cursor-blink {
-      animation: none;
-      opacity: 1;
-    }
-
-    [data-theme="dark"] .hero::after {
-      display: none;
-    }
-  }
-
-  /* ── Light mode contrast overrides ── */
-  [data-theme="light"] .hero-label {
-    color: var(--primary);
-  }
-
-  [data-theme="light"] .prompt-arrow,
-  [data-theme="light"] .line-hash,
-  [data-theme="light"] .cursor-blink {
-    color: var(--primary-container);
-  }
-
-  [data-theme="light"] .scanner-line {
-    background: var(--primary-container);
-  }
-
 </style>

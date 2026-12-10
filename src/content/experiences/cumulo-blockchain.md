@@ -1,24 +1,14 @@
 ---
-role: Blockchain & DevOps Engineer
-company: Cumulo.pro
-location: Remote
-period: Oct 2025 – Jan 2026
-type: professional
-technologies:
-  - Celestia
-  - Sovereign Rollups
-  - Modular Blockchain
-  - Docker
-  - Linux
-  - Solidity
-  - React
-  - Web3
-order: 4
-tags: [professional, blockchain]
+role: "Blockchain Developer (freelance)"
+location: "Remote"
+period: "Oct 2025 – Jan 2026"
+summary: "Educational simulation of Celestia's modular ecosystem and a ROSCA (pasanaku) smart contract in Solidity."
+company: "Cumulo.pro"
+type: "professional"
+featured: true
+order: 5
+technologies: ["Solidity", "Foundry", "Anvil", "Celestia", "Evolve", "Docker"]
+tags: ["professional", "blockchain"]
 ---
-
-- Architected sovereign rollup demonstration on Celestia, mastering undocumented framework through protocol analysis.
-- Developed ROSCA smart contract system with manual Solidity implementation of financial logic.
-- Optimized Docker containers achieving 40% resource reduction through manual Linux kernel tuning.
-- Built real-time monitoring dashboard with hand-crafted Web3 integration.
-- Resolved critical framework gaps through fundamental understanding of blockchain layers.
+- Built for Cumulo.pro (a blockchain education organization) an educational simulation of Celestia's modular ecosystem using Evolve, and documented it in my own technical article on their Medium.
+- Implemented a ROSCA (pasanaku) smart contract in Solidity with Foundry, guarding against out-of-turn payouts, non-paying members and reentrancy; tested on Anvil with simulated wallets.

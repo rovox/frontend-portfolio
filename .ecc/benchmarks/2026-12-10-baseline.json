@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-10",
+  "method": "chromium headless, Slow 4G + CPU 4x, python http.server (sin compresión)",
+  "production_old_deploy_root": { "requests": 39, "transferKiB": 529, "fontsKiB": 320, "scriptRequests": 25, "fcp": 2144, "lcp": 2832, "cls": 0.001, "tbt": 1018, "ttfb": 476 },
+  "branch_before": { "requests": 13, "transferKiB": 130, "fcp": 1664, "lcp": 2344, "cls": 0, "tbt": 187 },
+  "branch_after": { "requests": 13, "transferKiB": 130, "fcp": 1412, "lcp": 1740, "cls": 0, "tbt": 445, "note": "TBT varía entre ejecuciones; 1ª ejecución en frío LCP 3784" },
+  "production_headers": { "html": "cache-control max-age=0 must-revalidate, br, cf-cache HIT", "ttfbSeconds": "0.33-0.40 (repetido), 0.75 primera" }
+}

@@ -1,206 +1,52 @@
----
-name: Midnight Protocol
-colors:
-  surface: '#0d1515'
-  surface-dim: '#0d1515'
-  surface-bright: '#333b3b'
-  surface-container-lowest: '#080f10'
-  surface-container-low: '#151d1e'
-  surface-container: '#192122'
-  surface-container-high: '#232b2c'
-  surface-container-highest: '#2e3637'
-  on-surface: '#dce4e4'
-  on-surface-variant: '#b9cacb'
-  inverse-surface: '#dce4e4'
-  inverse-on-surface: '#2a3232'
-  outline: '#849495'
-  outline-variant: '#3a494b'
-  surface-tint: '#00dbe7'
-  primary: '#e1fdff'
-  on-primary: '#00363a'
-  primary-container: '#00f2ff'
-  on-primary-container: '#006a71'
-  inverse-primary: '#00696f'
-  secondary: '#c3c6cf'
-  on-secondary: '#2d3137'
-  secondary-container: '#454950'
-  on-secondary-container: '#b5b8c1'
-  tertiary: '#f5f7ff'
-  on-tertiary: '#213145'
-  tertiary-container: '#ccdcf6'
-  on-tertiary-container: '#516177'
-  error: '#ffb4ab'
-  on-error: '#690005'
-  error-container: '#93000a'
-  on-error-container: '#ffdad6'
-  primary-fixed: '#74f5ff'
-  primary-fixed-dim: '#00dbe7'
-  on-primary-fixed: '#002022'
-  on-primary-fixed-variant: '#004f54'
-  secondary-fixed: '#dfe2eb'
-  secondary-fixed-dim: '#c3c6cf'
-  on-secondary-fixed: '#181c22'
-  on-secondary-fixed-variant: '#43474e'
-  tertiary-fixed: '#d3e4fe'
-  tertiary-fixed-dim: '#b7c8e1'
-  on-tertiary-fixed: '#0b1c30'
-  on-tertiary-fixed-variant: '#38485d'
-  background: '#0d1515'
-  on-background: '#dce4e4'
-  surface-variant: '#2e3637'
-typography:
-  display:
-    fontFamily: JetBrains Mono
-    fontSize: 48px
-    fontWeight: '700'
-    lineHeight: '1.1'
-    letterSpacing: -0.02em
-  headline-lg:
-    fontFamily: JetBrains Mono
-    fontSize: 32px
-    fontWeight: '600'
-    lineHeight: '1.2'
-  headline-md:
-    fontFamily: JetBrains Mono
-    fontSize: 24px
-    fontWeight: '600'
-    lineHeight: '1.3'
-  body-lg:
-    fontFamily: Inter
-    fontSize: 18px
-    fontWeight: '400'
-    lineHeight: '1.6'
-  body-md:
-    fontFamily: Inter
-    fontSize: 16px
-    fontWeight: '400'
-    lineHeight: '1.6'
-  code:
-    fontFamily: JetBrains Mono
-    fontSize: 14px
-    fontWeight: '400'
-    lineHeight: '1.5'
-  label-caps:
-    fontFamily: JetBrains Mono
-    fontSize: 12px
-    fontWeight: '700'
-    lineHeight: '1'
-    letterSpacing: 0.1em
-  headline-lg-mobile:
-    fontFamily: JetBrains Mono
-    fontSize: 28px
-    fontWeight: '600'
-    lineHeight: '1.2'
-rounded:
-  sm: 0.375rem
-  DEFAULT: 0.625rem
-  md: 0.625rem
-  lg: 1rem
-  xl: 1.5rem
-  full: 9999px
-spacing:
-  unit: 4px
-  gutter: 24px
-  margin-mobile: 20px
-  margin-desktop: 80px
-  parallax-bg-z: -10px
-  parallax-mid-z: -5px
-  parallax-fg-z: 0px
----
+# Sistema de diseño del portafolio
 
-## Brand & Style
+La dirección verde editorial toma como referencia las seis pantallas de `Portafolio · diseño completo-project.zip`. El inicio da prioridad al nombre y al retrato. El héroe (v3) carga el diseño hacia la derecha: el retrato ocupa 2×2 de una cuadrícula 3×3 sin subdividirse (FULL·STACK vertical encima) y los otros cinco bloques son figuras isométricas en bucle (Software + IA, UX nativa de IA, SDLC entrada-proceso-salida, Transformers y CRISP-DM). Las figuras nuevas son SVG con animaciones CSS en `public/figures/`, cargados de forma diferida por `IsoLoop.astro`; sus partes «lit» usan los degradados `--irid-1…4`. `Iridescent.astro` dibuja un objeto líquido-metálico (cinta → esfera → erizo) con un shader WebGL propio, con recambio CSS sin WebGL. Arriba y abajo de la columna de texto vuelven los contornos escalonados «puerta» (`hero-contour-*.svg`) y el Perfil es una tarjeta horizontal con líneas verticales entre hechos. El directorio usa carpetas con vista rápida, la trayectoria es una línea de tiempo horizontal y contacto presenta el formulario en una sola columna. Los efectos de superficie (vidrio, chrome, bisel, morph y carpeta isométrica) proceden de `zip.zip`, recoloreados con la paleta verde.
 
-This design system establishes a **Cyberpunk-lite** aesthetic for a high-end developer portfolio and technical blog. It communicates technical mastery through a precision-oriented UI that balances the raw, "coded" feel of terminal environments with the polished sophistication of modern SaaS products.
+## Color y tipografía
 
-The visual narrative is built on high contrast, using a deep midnight foundation to make neon accents "pop" as if they are self-illuminated. It leverages a **Hybrid-Modernism** style:
-- **Atmospheric Depth:** Utilizing parallax layers to create a sense of vast digital space.
-- **Precision Engineering:** Monospaced type and sharp geometric containers suggest a "built-from-scratch" developer ethos.
-- **Subtle Glassmorphism:** Translucent surfaces with fine borders provide focus areas without breaking the atmospheric immersion of the dark theme.
+| Token CSS | Claro | Oscuro |
+|---|---|---|
+| `--bg` | `#F3F7F4` | `#0E0F0F` |
+| `--surface` | `#FFFFFF` | `#171918` |
+| `--surface-high` | `#E1EEE6` | `#222524` |
+| `--text` | `#13231A` | `#E8ECEA` |
+| `--muted` | `#3F5A4B` | `#A9B1AD` |
+| `--accent` | `#0A7752` | `#8DBBA4` |
+| `--on-accent` | `#FFFFFF` | `#0E0F0F` |
+| `--outline` | `#617D6B` | `#7C8580` |
+| `--success` | `#0A6545` | `#A8D9BB` |
+| `--error` | `#9D2B25` | `#FFB4AB` |
 
-## Colors
+Los tokens se definen en `src/layouts/Layout.astro`. El acento claro baja ligeramente de luminosidad respecto a la maqueta para mejorar el contraste sobre superficies verdes. El tema oscuro es un gris casi negro neutro: superficies sólidas, sin degradados verdes; el verde `#8DBBA4` queda solo como acento. En oscuro, `--chrome` y `--bevel` son planchas sólidas (`#1C1F1E`, `#202322`). Contrastes AA medidos: texto 14,8:1 y secundario 8,1:1 sobre `--surface`; acento 8,9:1 sobre `--bg`. La propiedad `color-scheme` selecciona los tokens y adapta los controles nativos. El selector solo presenta Claro (sol) y Oscuro (luna). La primera visita toma la preferencia del navegador y las selecciones explícitas se guardan en `localStorage.theme`. El cambio se revela en un círculo desde el botón pulsado. Con movimiento reducido se aplica de inmediato.
 
-The palette is strictly dark-mode, designed for prolonged reading and high visual impact.
+DM Sans Variable se usa para lectura, navegación y controles. Pirata One se reserva para títulos editoriales. Las dos fuentes se sirven con Fontsource desde el mismo origen.
 
-- **Primary (#00f2ff):** A neon cyan used for critical actions, active states, and code highlights. It represents energy and interactivity.
-- **Secondary/Base (#0a0e14):** A rich, deep midnight navy that serves as the canvas for the entire experience.
-- **Neutral/Slate (#64748b):** Used for secondary text and decorative borders to ensure the hierarchy remains clear without competing with the primary accent.
-- **Accent Teal (#2dd4bf):** A softer variant of the primary used for hover states and secondary highlights to add tonal variety.
+## Componentes
 
-Visual depth is achieved through "Glow" tokens—low-opacity primary color spreads that simulate light bleed from digital interfaces.
+- Mantener una escala de espaciado basada en 4 px y radios de 6, 10, 16 y 24 px. Usar márgenes fluidos y una sola columna cuando las tarjetas o el retrato pierdan espacio.
+- Usar `--surface` y un borde para separar las tarjetas del fondo. El foco usa un contorno visible en color de acento. Los estados de formulario añaden texto de confirmación o error.
+- Mantener controles HTML nativos y un recorrido de teclado completo. La barra lateral permanece visible en escritorio y móvil, con el orden e iconos SVG del ZIP. Ninguna vista usa botones de paginación: el directorio crece en la página y la trayectoria se desplaza en horizontal. Los detalles extensos se abren en diálogos y el proyecto conserva su enlace directo.
+- Inicio: visor de tres imágenes con selectores, ficha «Perfil» con año y cuatro datos. En móvil el orden es imágenes, rol, nombre, frase, ficha y acciones (`MovilA`).
+- Directorio: carpeta con pestaña inclinada, cubo, nombre, stack, una línea, pie «Año · Rol» y «Ver proyecto». Filtros con las categorías traducidas.
+- Ventana de proyecto (compacta, sin botón «Abrir proyecto»): categoría, título y una línea; anterior, siguiente y cerrar; fila Rol · Año · Stack · Equipo con enlaces; arriba, captura y miniaturas junto a Contexto, Problema y Resultado; abajo, Mi aporte, Reto y solución, Proceso y Aprendizajes. En producción cada bloque aparece solo si el Markdown tiene el dato. En `astro dev` los vacíos se ven con borde discontinuo y el texto «Por completar · campo».
+- Trayectoria: carril horizontal con `scroll-snap`, ordenado de hoy hacia el inicio. Cada hito alterna tarjeta y hueco de foto a ambos lados de la línea orgánica. La foto sale de `image` e `imageAlt` del Markdown; sin foto se muestra el año sobre un degradado. La rueda vertical desplaza el carril hasta sus extremos.
+- Sin splash: el contenido aparece directamente. Respetar `prefers-reduced-motion` en las transiciones.
 
-## Typography
+## Efectos (de zip.zip)
 
-The typography system uses a functional split between **JetBrains Mono** and **Inter**.
+| Utilidad | Uso | Tokens |
+|---|---|---|
+| `.chrome` | CTA primario, filtro activo, hito actual, bloque Resultado | `--chrome`, `--on-chrome`, `--chrome-edge` |
+| `.bevel` | CTA secundario, chips, idioma, logros | `--bevel`, `--bevel-edge` |
+| `.ctype` | Títulos `h1` de Proyectos, Trayectoria, Contacto y detalle | sombra de texto por tema |
+| `.glass` / `.glass-card` | Ficha Perfil, ventanas, tarjetas de trayectoria y bloques | `--glass-bg`, `--glass-border`, `--glass-inset`, `--elev-1`, `--elev-2` |
+| `.morph-a…d`, `.morph-0…3` | Radios orgánicos; los `a…d` cambian con hover y foco | — |
+| `.liquid-frame` | Capturas y fotos | sombra por tema |
+| Carpeta isométrica | Directorio: sombra dura de 6 a 8 px y desplazamiento de 2 px | `--iso-shadow`, `--iso-shadow-active` |
+| `.toast` | Aviso de descarga del CV (`role="status"`, 2,6 s) | — |
 
-- **JetBrains Mono** is the "voice" of the developer. It is used for all headings, labels, and UI controls. For Section Headers, it is paired with code-like syntax (e.g., `<Projects />`) to reinforce the developer identity.
-- **Inter** handles the "heavy lifting" of the content. Its neutral, highly legible character makes long-form blog posts and project descriptions comfortable to read against a dark background.
+El texto blanco sobre `.chrome` alcanza 6,1:1 en su tono más claro (`#3E6B55`). El chip de rol usa `#075A3E` sobre el bisel claro (6,2:1). Con `prefers-reduced-motion: reduce` las transiciones duran 0,01 ms y no hay desplazamientos de elevación. Por debajo de 720 px el desenfoque del vidrio baja de 22 a 10 px.
 
-Headlines should utilize slightly tighter letter-spacing for a modern feel, while uppercase labels benefit from expanded tracking to improve scannability.
+## Contacto
 
-## Layout & Spacing
-
-The layout employs a **Fluid Grid** with generous vertical breathing room to allow individual projects and sections to command the user's full attention.
-
-- **Grid Model:** 12-column desktop grid with a 1200px max-width container. 
-- **Vertical Rhythm:** Large 160px sections gaps create a cinematic "scrolling" experience.
-- **Parallax System:** 
-    - **Background:** Deepest layer, containing slow-moving gradient meshes or star-fields.
-    - **Midground:** Contains decorative "circuit" lines or faint code snippets that move at 50% scroll speed.
-    - **Foreground:** The primary UI content layer.
-
-For mobile, margins compress to 20px and sections gaps reduce to 80px. All monospaced headings should wrap naturally without losing their "tag" syntax.
-
-## Elevation & Depth
-
-Hierarchy is established through **Tonal Layering** and **Glassmorphism** rather than traditional drop shadows.
-
-- **Level 0 (Base):** Midnight navy background.
-- **Level 1 (Cards/Surface):** A slightly lighter navy (#111827) with a 1px border (#64748b at 20% opacity).
-- **Level 2 (Glass):** Used for navigation bars and floating controls. Uses a backdrop-blur (12px) and a semi-transparent fill of the primary color at 5% opacity.
-- **Glow Accents:** High-priority elements (like active primary buttons) feature a soft 20px cyan outer glow to simulate luminescence.
-
-## Shapes
-
-The shape language is **geometric and precise**. 
-
-- **Corners:** Use "Soft" (0.625rem) rounding for standard buttons and input fields to maintain a modern, professional feel. Large project cards use `rounded-lg` (1rem). Tags and chips use `rounded-sm` (0.375rem). The softened scale avoids bubbly shapes while providing visible, friendly curvature suitable for Linear/Vercel-style interfaces.
-- **Containers:** Large project cards use `rounded-lg` (1rem) to soften the technical edge.
-- **Accents:** Use 45-degree chamfered corners on specific decorative elements (like section tags) to evoke a "military-tech" or "sci-fi" interface.
-
-## Components
-
-### Buttons
-- **Primary:** Solid Cyan (#00f2ff) text on a transparent background with a 1px Cyan border. On hover, the button gains a subtle glow and the text shifts to White.
-- **Ghost:** Slate text with no border. On hover, 1px slate border appears.
-
-### Cards (Project/Blog)
-- Surfaces use the Level 1 elevation.
-- Borders are ultra-thin (1px) and low contrast.
-- On hover, the border color transitions to the Primary Cyan and the background brightness increases by 5%.
-
-### Navigation Bar
-- A floating glassmorphic pill at the top of the screen.
-- Active links are marked by a Primary Cyan underline or a leading `>` character in the monospaced font.
-
-### Form Inputs
-- Dark backgrounds with 1px slate borders.
-- On focus, the border turns Primary Cyan and a faint glow is applied to the entire input field.
-- Placeholder text uses the Code typography style in Slate.
-
-### Chips/Tags
-- Small, uppercase monospaced text.
-- Contained in a border-only pill with 0.25rem rounding.
-- Used for tech stack icons (React, Node, etc.).
-
-## Dawn Protocol — Light Theme
-
-A warm pastel light variant of Midnight Protocol. Maintains the same typography and spacing, inverts the surface scale, and adjusts the primary accent for legibility on light backgrounds.
-
-### Light Palette
-- **Background (#faf6f1):** Warm ivory — avoids clinical white.
-- **Surface (#ffffff @ 65% opacity):** Light cards with subtle elevation instead of glassmorphism.
-- **Text (#1e293b):** Dark slate. AAA contrast (13.6:1).
-- **Muted (#5c6d80):** Medium slate. AA contrast (4.8:1).
-- **Primary (#0c4a6e):** Dark cyan for text on light backgrounds.
-- **Primary Container (#0e7490):** Darker cyan for borders, icons, and active states on light backgrounds. 4.6:1 contrast on #faf6f1 — AA compliant for text and UI components. Used where the dark-mode #00f2ff would lack sufficient contrast.
-- **Accent Identity:** The neon #00f2ff is reserved for dark mode. Light mode uses a darker, more saturated cyan to preserve contrast while keeping the same hue family.
+Composición de `Contacto.dc.html`: título y correo, tarjeta de vidrio con la invitación en Pirata One, campos redondeados, botón `chrome` y redes como chips `bevel`. Detrás, tres piedras de forma orgánica flotan (`bob`), cambian de forma (`morph`) y se desplazan (`drift`) con duraciones desfasadas. Bajo cada una, tres ondas elípticas se abren y se desvanecen sobre la línea de suelo. Piedras y ondas son oscuras en claro y claras en oscuro; la opacidad de cada tema va en el canal alfa porque `light-dark()` solo acepta colores. Con movimiento reducido todo queda quieto y sin ondas.

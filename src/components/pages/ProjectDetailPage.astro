@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import ProjectDetail from './ProjectDetail.astro';
+import { localizePath, useTranslations } from '../../i18n/ui';
+
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+const t = useTranslations(Astro.currentLocale);
+---
+
+<Layout title={project.data.title} description={project.data.description}>
+  <article class="container editorial-page project-page">
+    <a class="btn bevel back" href={localizePath('/projects/', Astro.currentLocale)}><span aria-hidden="true">←</span> {t('page.projects')}</a>
+    <div class="window glass">
+      <ProjectDetail {project} level={1} />
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .back { border-radius: var(--radius-full); margin-bottom: 1rem; }
+  .window { padding: clamp(1rem, 3vw, 2rem); border-radius: var(--radius-xl); }
+  .window:hover, .window:focus-within { transform: none; }
+</style>

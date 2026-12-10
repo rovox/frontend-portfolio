@@ -1,0 +1,11 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ContactSection from '../ContactSection.astro';
+import { useTranslations } from '../../i18n/ui';
+
+const t = useTranslations(Astro.currentLocale);
+---
+
+<Layout title={t('page.contact')} description={t('contact.desc')}>
+  <ContactSection />
+</Layout>

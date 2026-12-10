@@ -9,7 +9,9 @@ technologies:
   - Modern Web
   - QA
   - Team Collaboration
-order: 10
+order: 11
+featured: false
+summary: "Early testing and development of the SCESI website (Astro)."
 tags: [university, web]
 ---
 

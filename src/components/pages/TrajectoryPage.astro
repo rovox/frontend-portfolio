@@ -1,0 +1,243 @@
+---
+/**
+ * Career (Trayectoria.dc.html) laid out as a horizontal timeline: native scrolling, no pager buttons.
+ * Each milestone has a text card and a photo slot (frontmatter `image`) on either side of the organic line.
+ */
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { getLocalizedCollection } from '../../i18n/content';
+import { useTranslations } from '../../i18n/ui';
+
+const locale = Astro.currentLocale;
+const t = useTranslations(locale);
+const [experiences, education, leadership] = await Promise.all([
+  getLocalizedCollection('experiences', locale),
+  getLocalizedCollection('education', locale),
+  getLocalizedCollection('leadership', locale),
+]);
+
+const ongoing = /present|actual|hoy/i;
+const years = (period: string) => (period.match(/\d{4}/g) ?? []).map(Number);
+const firstLine = (body = '') =>
+  body.split('\n').map((line) => line.replace(/^[-*]\s+/, '').trim()).find(Boolean) ?? '';
+
+type Renderable = Parameters<typeof render>[0];
+type Milestone = {
+  kind: 'current' | 'experience' | 'community' | 'education';
+  title: string; place: string; period: string; achievement: string;
+  image?: string; imageAlt?: string; order: number; source: Renderable;
+};
+
+const milestones: Milestone[] = [
+  ...experiences.map((e): Milestone => ({
+    kind: ongoing.test(e.data.period) ? 'current' : 'experience',
+    title: e.data.role, place: e.data.company, period: e.data.period,
+    achievement: e.data.summary ?? firstLine(e.body),
+    image: e.data.image, imageAlt: e.data.imageAlt, order: e.data.order, source: e,
+  })),
+  ...leadership.map((e): Milestone => ({
+    kind: 'community', title: e.data.role, place: e.data.organization, period: e.data.year,
+    achievement: firstLine(e.body), image: e.data.image, imageAlt: e.data.imageAlt, order: e.data.order, source: e,
+  })),
+  ...education.map((e): Milestone => ({
+    kind: 'education', title: e.data.degree, place: e.data.institution, period: e.data.period,
+    achievement: firstLine(e.body), image: e.data.image, imageAlt: e.data.imageAlt, order: e.data.order, source: e,
+  })),
+];
+
+/* Newest first: ongoing entries, then by latest year, then earliest start, then content order. */
+const end = (m: Milestone) => (ongoing.test(m.period) ? Infinity : Math.max(0, ...years(m.period)));
+const start = (m: Milestone) => Math.min(...years(m.period), 9999);
+milestones.sort((a, b) => end(b) - end(a) || start(b) - start(a) || a.order - b.order);
+
+const labels = {
+  current: t('trajectory.current'),
+  experience: t('trajectory.experience'),
+  community: t('trajectory.community'),
+  education: t('trajectory.education'),
+};
+const startYear = Math.min(...milestones.flatMap((m) => years(m.period)));
+const items = await Promise.all(milestones.map(async ({ source, ...m }, index) => ({
+  ...m,
+  index,
+  morph: ['morph-a', 'morph-b', 'morph-c', 'morph-d'][index % 4],
+  photoMorph: ['morph-0', 'morph-1', 'morph-2', 'morph-3'][index % 4],
+  Content: (await render(source)).Content,
+})));
+---
+
+<Layout title={t('page.trajectory')}>
+  <div class="editorial-page trajectory">
+    <svg class="orbit" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="orbit-chrome" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="var(--text)" />
+          <stop offset="50%" stop-color="var(--accent)" />
+          <stop offset="100%" stop-color="var(--text)" />
+        </linearGradient>
+      </defs>
+      <path d="M 40 200 C 110 40, 290 40, 360 200 C 290 360, 110 360, 40 200 Z" stroke="url(#orbit-chrome)" stroke-width="1.8" />
+      <circle cx="200" cy="200" r="96" stroke="url(#orbit-chrome)" stroke-width="1.2" stroke-dasharray="6 4" />
+    </svg>
+    <header class="trajectory-header">
+      <h1 class="ctype">{t('page.trajectory')}</h1>
+      <p class="span">{t('trajectory.today')} — {startYear}</p>
+    </header>
+
+    <div class="flow" aria-hidden="true" data-flow>
+      <span class="flow-lines"><i></i><i></i><i></i><i></i></span>
+      <span class="flow-hint">{t('trajectory.hint')} <b>→</b></span>
+    </div>
+
+    <ol class="track" tabindex="0" aria-label={t('trajectory.scroll')} data-track>
+      {items.map(({ kind, title, place, period, achievement, image, imageAlt, index, morph, photoMorph, Content }) => (
+        <li class:list={['milestone', index % 2 ? 'text-below' : 'text-above', `is-${kind}`]}>
+          <article class:list={['card', 'glass', morph]}>
+            <p class="eyebrow"><span class="kind">{labels[kind]}</span> <span class="period">{period}</span></p>
+            <h2>{title}</h2>
+            <p class="place">{place}</p>
+            {achievement && <p class:list={['achievement', kind === 'current' ? 'chrome' : 'bevel']}><span>{achievement}</span></p>}
+            <button type="button" class="more" data-entry-open>{t('page.quickView')} <span aria-hidden="true">↗</span></button>
+            <dialog class="glass" aria-label={title}>
+              <form method="dialog"><button class="btn bevel">{t('page.close')}</button></form>
+              <p class="eyebrow"><span class="kind">{labels[kind]}</span> <span class="period">{period}</span></p>
+              <h2>{title}</h2>
+              <p class="place">{place}</p>
+              <div class="body"><Content /></div>
+            </dialog>
+          </article>
+          <div class="node" aria-hidden="true">
+            <svg viewBox="0 0 200 56" preserveAspectRatio="none" fill="none">
+              <path d={index % 2 ? 'M0 28 C 50 52, 150 52, 200 28' : 'M0 28 C 50 4, 150 4, 200 28'} stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" />
+              <path d={index % 2 ? 'M0 34 C 50 58, 150 58, 200 34' : 'M0 34 C 50 10, 150 10, 200 34'} stroke="#8DBBA4" stroke-width="1" stroke-dasharray="4 6" vector-effect="non-scaling-stroke" />
+            </svg>
+            <span class:list={['dot', { live: kind === 'current' }]}></span>
+          </div>
+          <figure class:list={['photo', 'liquid-frame', photoMorph, { empty: !image }]}>
+            {image
+              ? <img src={image} alt={imageAlt ?? ''} loading="lazy" decoding="async" width="480" height="320" />
+              : <span class="photo-year" aria-hidden="true">{years(period)[0] ?? ''}</span>}
+          </figure>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Layout>
+
+<script>
+  import { defineModule } from '../../utils/lifecycle';
+
+  defineModule('career-timeline', () => {
+    const track = document.querySelector<HTMLElement>('[data-track]');
+    if (!track) return;
+    const listeners = new AbortController();
+    const { signal } = listeners;
+
+    track.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      const opener = event.target.closest('[data-entry-open]');
+      if (!opener) return;
+      const dialog = opener.nextElementSibling;
+      if (dialog instanceof HTMLDialogElement) dialog.showModal();
+    }, { signal });
+
+    const flow = document.querySelector<HTMLElement>('[data-flow]');
+    const markScrolled = () => flow?.classList.toggle('done', track.scrollLeft > 24);
+    track.addEventListener('scroll', markScrolled, { signal, passive: true });
+
+    // A vertical mouse wheel moves the timeline sideways until it reaches either end.
+    track.addEventListener('wheel', (event) => {
+      if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      const max = track.scrollWidth - track.clientWidth;
+      if (max <= 0) return;
+      const next = track.scrollLeft + event.deltaY;
+      if ((event.deltaY < 0 && track.scrollLeft <= 0) || (event.deltaY > 0 && track.scrollLeft >= max - 1)) return;
+      event.preventDefault();
+      track.scrollLeft = Math.max(0, Math.min(max, next));
+    }, { signal, passive: false });
+
+    return () => listeners.abort();
+  });
+</script>
+
+<style>
+  .trajectory { position: relative; overflow: hidden; isolation: isolate; }
+  .orbit { position: absolute; z-index: -1; right: -4rem; top: -6rem; width: 22rem; height: 22rem; opacity: 0.2; pointer-events: none; }
+  .trajectory-header { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.5rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border); }
+  .trajectory-header h1 { margin: 0; }
+  .span { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.06em; color: var(--muted); }
+
+  /* Air-duct lines: dashes stream along the scroll direction until the reader moves the timeline */
+  .flow { display: flex; align-items: center; gap: 1rem; margin-top: 0.8rem; color: var(--accent); transition: opacity 500ms ease, max-height 500ms ease; max-height: 3.2rem; overflow: hidden; }
+  .flow.done { opacity: 0; max-height: 0; margin-top: 0; }
+  .flow-lines { flex: 1; display: grid; gap: 5px; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 80%, transparent); }
+  .flow-lines i { height: 2px; background: repeating-linear-gradient(90deg, currentColor 0 var(--d, 38px), transparent var(--d, 38px) calc(var(--d, 38px) + 22px)); background-size: calc(var(--d, 38px) + 22px) 100%; border-radius: 2px; opacity: 0.8; animation: stream 1.6s linear infinite; }
+  .flow-lines i:nth-child(1) { --d: 54px; animation-duration: 1.9s; }
+  .flow-lines i:nth-child(2) { --d: 26px; animation-duration: 1.3s; opacity: 0.55; }
+  .flow-lines i:nth-child(3) { --d: 40px; animation-duration: 1.6s; }
+  .flow-lines i:nth-child(4) { --d: 18px; animation-duration: 1.1s; opacity: 0.45; }
+  .flow-hint { flex: none; font: 600 0.72rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .flow-hint b { color: var(--accent); display: inline-block; animation: nudge 1.2s ease-in-out infinite; }
+  @keyframes stream { to { background-position-x: calc(var(--d, 38px) + 22px); } }
+  @keyframes nudge { 50% { transform: translateX(5px); } }
+  @media (prefers-reduced-motion: reduce) { .flow-lines i, .flow-hint b { animation: none; } }
+
+  .track {
+    --card-w: clamp(16rem, 24vw, 21rem);
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 3.5rem auto;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--card-w);
+    gap: 0;
+    list-style: none;
+    margin-top: 1rem;
+    padding: 1rem 0.5rem 1.25rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) transparent;
+    mask-image: linear-gradient(90deg, transparent, #000 1.5rem, #000 calc(100% - 3rem), transparent);
+  }
+  .track:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--radius-lg); }
+  /* Subgrid keeps every milestone on the same three rows, so the line stays aligned. */
+  .milestone { grid-row: 1 / 4; display: grid; grid-template-rows: subgrid; row-gap: 0.6rem; padding-inline: 0.6rem; scroll-snap-align: start; min-width: 0; }
+  .text-above .card { grid-row: 1; align-self: end; }
+  .text-above .photo { grid-row: 3; align-self: start; }
+  .text-below .card { grid-row: 3; align-self: start; }
+  .text-below .photo { grid-row: 1; align-self: end; }
+  .node { grid-row: 2; position: relative; margin-inline: -0.6rem; }
+  .node svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dot { position: absolute; left: 50%; top: 50%; width: 1.4rem; height: 1.4rem; transform: translate(-50%, -50%); border-radius: 50%; background: var(--bg); border: 2px solid var(--text); box-shadow: inset 0 0 0 4px var(--bg), inset 0 0 0 10px var(--text); }
+  .dot.live { width: 2rem; height: 2rem; background: var(--chrome); border-color: var(--text); box-shadow: 0 6px 16px rgb(0 0 0 / 0.25), inset 0 0 0 9px transparent; }
+
+  .card { display: grid; gap: 0.35rem; padding: 1.1rem 1.2rem; min-width: 0; }
+  .eyebrow { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .kind { color: var(--accent); font-weight: 700; }
+  .period { color: var(--muted); }
+  h2 { font: 400 clamp(1.25rem, 1.7vw, 1.55rem)/1.12 var(--font-display); }
+  .place { color: var(--muted); font-size: 0.9rem; }
+  .achievement { justify-self: start; margin-top: 0.25rem; padding: 0.4rem 0.85rem; border-radius: 1rem; font-size: 0.8rem; line-height: 1.4; }
+  .achievement span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .more { justify-self: start; margin-top: 0.2rem; min-height: 32px; padding: 0.2rem 0; background: none; border: 0; color: var(--text); font: 600 0.8rem var(--font-body); cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+
+  .photo { margin: 0; aspect-ratio: 3 / 2; width: 100%; background: linear-gradient(180deg, light-dark(#eef5f1, #1e2120) 0%, light-dark(#e1eee6, #1e2120) 55%, light-dark(#c5d6cc, #1e2120) 100%); border: 1px solid var(--glass-border); display: grid; place-items: center; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-year { font: 400 clamp(2rem, 3vw, 2.75rem)/1 var(--font-display); color: color-mix(in srgb, var(--text) 22%, transparent); }
+
+  dialog { position: fixed; inset: 0; margin: auto; width: min(90vw, 42rem); max-height: 85dvh; padding: 1.25rem; border-radius: var(--radius-xl); color: var(--text); }
+  dialog::backdrop { background: rgb(14 15 15 / 0.55); }
+  dialog form .btn { border-radius: var(--radius-full); }
+  dialog h2 { margin-top: 0.75rem; font-size: 1.9rem; }
+  .body { line-height: 1.6; color: var(--muted); }
+  .body :global(p), .body :global(ul) { margin-block: 0.7rem; }
+  .body :global(ul) { padding-inline-start: 1.2rem; }
+
+  @media (max-width: 720px) {
+    .track { --card-w: 88%; scroll-snap-type: x mandatory; mask-image: none; }
+    .orbit { width: 14rem; height: 14rem; top: -4rem; }
+  }
+</style>
