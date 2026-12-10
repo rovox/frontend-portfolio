@@ -55,7 +55,7 @@ export const sameAs = Object.values(summary.links);
 export const glance: ReadonlyArray<{ q: string; a: string }> = [
   { q: 'Who is he?', a: `${summary.name} — ${summary.longRole}.` },
   { q: 'Where is he based?', a: `${summary.city}, ${summary.country}.` },
-  { q: 'Core stack', a: 'React, TypeScript, Python, SQL, Three.js/WebGL, GSAP, ML/AI.' },
+  { q: 'Core stack', a: 'PERN (PostgreSQL, Express, React, Node), TypeScript, Flutter, Python (scikit-learn, ML), SQL, Three.js/WebGL.' },
   { q: 'What does he build?', a: 'Immersive web apps, mobile apps, smart contracts, data/ML projects and 3D experiences.' },
   { q: 'How to get in touch?', a: `Email ${summary.email}, or use the contact form on this site.` },
 ];
@@ -66,7 +66,7 @@ const shortEs =
 const glanceEs: ReadonlyArray<{ q: string; a: string }> = [
   { q: '¿Quién es?', a: `${summary.name} — desarrollador de software, científico de datos e ingeniero Full Stack Web/Móvil/Escritorio.` },
   { q: '¿Dónde está?', a: `${summary.city}, ${summary.country}.` },
-  { q: 'Stack principal', a: 'React, TypeScript, Python, SQL, Three.js/WebGL, GSAP, ML/IA.' },
+  { q: 'Stack principal', a: 'PERN (PostgreSQL, Express, React, Node), TypeScript, Flutter, Python (scikit-learn, ML), SQL, Three.js/WebGL.' },
   { q: '¿Qué construye?', a: 'Apps web inmersivas, apps móviles, contratos inteligentes, proyectos de datos/ML y experiencias 3D.' },
   { q: '¿Cómo contactarlo?', a: `Escribe a ${summary.email} o usa el formulario de contacto de este sitio.` },
 ];

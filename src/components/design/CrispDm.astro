@@ -1,0 +1,178 @@
+---
+/**
+ * CRISP-DM como una plataforma giratoria (figura isométrica estilo "anatomy").
+ * El SVG (crispdm-figure.svg) y las constantes de cámara/recorrido (crispdm-config.json)
+ * se generan fuera del repo; aquí solo se pinta y se anima con tokens del sitio.
+ */
+import figure from './crispdm-figure.svg?raw';
+import { useTranslations } from '../../i18n/ui';
+
+const t = useTranslations(Astro.currentLocale);
+const names = [1, 2, 3, 4, 5, 6].map((n) => t(`crisp.p${n}` as 'crisp.p1'));
+---
+
+<figure class="crispdm" data-crispdm data-names={JSON.stringify(names)}>
+  <div class="crispdm-art" set:html={figure} />
+  <figcaption>
+    <span class="crispdm-title">CRISP-DM</span>
+    <output class="crispdm-readout" data-readout>1/6 · {names[0]}</output>
+    <span class="sr-only">{t('crisp.alt')}</span>
+  </figcaption>
+</figure>
+
+<script>
+  import { defineModule } from '../../utils/lifecycle';
+  import cfg from './crispdm-config.json';
+
+  defineModule('crispdm', () => {
+    const root = document.querySelector<HTMLElement>('[data-crispdm]');
+    const svg = root?.querySelector<SVGSVGElement>('svg');
+    const readout = root?.querySelector<HTMLElement>('[data-readout]');
+    const crate = svg?.querySelector<SVGGElement>('[data-crate]');
+    const needle = svg?.querySelector<SVGPathElement>('[data-needle]');
+    const beacon = svg?.querySelector<SVGGElement>('[data-beacon]');
+    if (!root || !svg || !readout || !crate || !needle || !beacon || !crate.parentNode) return;
+
+    const names: string[] = JSON.parse(root.dataset.names ?? '[]');
+    const { sinA, cosA, sinE, cosE, k, origin } = cfg.cam;
+    const { R_C, OFFSET, Z0, GAUGE, SCORES, SEQ, GP } = cfg;
+    const holder = crate.parentNode;
+    const statics = [...svg.querySelectorAll<SVGGElement>('[data-item]')];
+    const lamps = [...svg.querySelectorAll<SVGGElement>('[data-lamp]')];
+    const layers = [...svg.querySelectorAll<SVGGElement>('[data-layer]')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const DWELL = 1.7, MOVE = 1.05, LEG = DWELL + MOVE, TOTAL = LEG * SEQ.length;
+
+    const angle = (i: number) => OFFSET + (i * Math.PI) / 3;
+    const bay = (i: number): [number, number] => [Math.cos(angle(i)) * R_C, Math.sin(angle(i)) * R_C];
+    const ease = (t: number) => t * t * (3 - 2 * t);
+    const one = (n: number) => Math.round(n * 10) / 10;
+    const shift = (x: number, y: number) => `translate(${one((x * sinA - y * cosA) * k)} ${one((x * cosA + y * sinA) * sinE * k)})`;
+    const screen = (x: number, y: number, z: number) =>
+      `${one(origin[0] + (x * sinA - y * cosA) * k)} ${one(origin[1] + ((x * cosA + y * sinA) * sinE - z * cosE) * k)}`;
+    const needleAt = (score: number) => {
+      const a = GAUGE.from + GAUGE.span * score;
+      const z = Z0 + 7.2;
+      const [x, y] = GP;
+      return `M${screen(x - Math.sin(a) * 2.6, y + Math.cos(a) * 2.6, z)}L${screen(x + Math.sin(a) * 8, y - Math.cos(a) * 8, z)}`;
+    };
+    const place = (leg: number, m: number): [number, number] => {
+      const a = SEQ[leg], b = SEQ[(leg + 1) % SEQ.length];
+      if (b === (a + 1) % 6) {
+        const th = angle(a) + (Math.PI / 3) * ease(m);
+        return [Math.cos(th) * R_C, Math.sin(th) * R_C];
+      }
+      const A = bay(a), B = bay(b), e = ease(m);
+      return [A[0] + (B[0] - A[0]) * e, A[1] + (B[1] - A[1]) * e];
+    };
+
+    let frame = 0, last = 0, clock = 0, visible = false, shown = '', slot = -1;
+    const text = (leg: number, _moving: boolean) => `${SEQ[leg] + 1}/6 · ${names[SEQ[leg]]}`;
+    const render = (t: number) => {
+      const leg = Math.floor(t / LEG) % SEQ.length;
+      const local = t - Math.floor(t / LEG) * LEG;
+      const moving = local > DWELL;
+      const [x, y] = moving ? place(leg, (local - DWELL) / MOVE) : bay(SEQ[leg]);
+      crate.setAttribute('transform', shift(x, y));
+      // Painter's order: the crate slides between the stations by depth.
+      const depth = (x * cosA + y * sinA) * cosE + Z0 * sinE;
+      let at = statics.findIndex((el) => Number(el.dataset.depth) > depth);
+      if (at < 0) at = statics.length;
+      if (at !== slot) { slot = at; holder.insertBefore(crate, statics[at] ?? null); }
+      const have = new Set(SEQ.slice(0, leg + 1));
+      layers.forEach((el, i) => { el.style.opacity = have.has(i) ? '1' : '0'; });
+      lamps.forEach((el, i) => { el.style.opacity = !moving && SEQ[leg] === i ? '1' : '0'; });
+      beacon.style.opacity = !moving && SEQ[leg] === 5 ? '1' : '0.25';
+      const target = SCORES[leg < 5 ? 0 : 1];
+      needle.setAttribute('d', needleAt(SEQ[leg] === 4 ? (moving ? target : target * Math.min(1, local / 0.9)) : 0));
+      const label = text(leg, moving);
+      if (label !== shown) { shown = label; readout.textContent = label; }
+    };
+    const tick = (now: number) => {
+      const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60;
+      last = now;
+      clock = (clock + dt) % TOTAL;
+      render(clock);
+      frame = visible && !still.matches ? requestAnimationFrame(tick) : 0;
+    };
+    const run = () => {
+      if (frame || !visible || still.matches || document.hidden) return;
+      last = 0;
+      frame = requestAnimationFrame(tick);
+    };
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+
+    const watcher = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
+      if (visible) run(); else stop();
+    }, { rootMargin: '80px 0px' });
+    watcher.observe(root);
+    const listeners = new AbortController();
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : run()), { signal: listeners.signal });
+    still.addEventListener('change', () => (still.matches ? (stop(), clock = 0, render(0)) : run()), { signal: listeners.signal });
+    render(0);
+    return () => { stop(); watcher.disconnect(); listeners.abort(); };
+  });
+</script>
+
+<style is:global>
+  .crispdm {
+    --anatomy-paper: var(--surface);
+    --anatomy-face: light-dark(#ffffff, #1d201f);
+    --anatomy-top: light-dark(#ffffff, #202322);
+    --anatomy-shade-0: light-dark(#d5ddd8, #101211);
+    --anatomy-shade-1: light-dark(#e0e7e3, #141615);
+    --anatomy-shade-2: light-dark(#eaf0ec, #181a19);
+    --anatomy-shade-3: light-dark(#f3f7f4, #1c1e1d);
+    --anatomy-lit-top: light-dark(#ffffff, #2a2e2c);
+    --anatomy-lit-shade: light-dark(#e6efe9, #212423);
+    --anatomy-hi: var(--text);
+    --anatomy-mid: color-mix(in srgb, var(--muted) 78%, transparent);
+    --anatomy-lo: color-mix(in srgb, var(--outline) 62%, transparent);
+    --anatomy-faint: color-mix(in srgb, var(--outline) 34%, transparent);
+    --anatomy-lit: var(--accent);
+    --anatomy-halo: light-dark(#6f8578, #000000);
+    --anatomy-halo-opacity: light-dark(0.28, 0.7);
+    --anatomy-dot: var(--text);
+    --anatomy-weight: 0.7px;
+    --anatomy-mono: var(--font-mono);
+    margin: 0;
+    display: grid;
+    gap: 0.25rem;
+    justify-items: center;
+  }
+  .crispdm-art { width: 100%; }
+  .crispdm .iso-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .crispdm .iso-svg path { vector-effect: non-scaling-stroke; }
+  .crispdm .iso-fill { fill: var(--anatomy-paper); stroke: none; }
+  .crispdm .iso-solid[data-lit] > .iso-fill { fill: var(--anatomy-face); }
+  .crispdm .iso-shade, .crispdm .iso-top { stroke: none; }
+  .crispdm .iso-shade[data-shade="0"] { fill: var(--anatomy-shade-0); }
+  .crispdm .iso-shade[data-shade="1"] { fill: var(--anatomy-shade-1); }
+  .crispdm .iso-shade[data-shade="2"] { fill: var(--anatomy-shade-2); }
+  .crispdm .iso-shade[data-shade="3"] { fill: var(--anatomy-shade-3); }
+  .crispdm .iso-top { fill: var(--anatomy-top); }
+  .crispdm .iso-solid[data-lit] > .iso-top { fill: var(--anatomy-lit-top); }
+  .crispdm .iso-solid[data-lit] > .iso-shade { fill: var(--anatomy-lit-shade); }
+  .crispdm .iso-solid[data-lit] > .iso-edge { stroke: var(--anatomy-lit); }
+  .crispdm .iso-halo { fill: var(--anatomy-halo); stroke: none; filter: blur(8px); opacity: var(--anatomy-halo-opacity); transform: translateY(3px); }
+  .crispdm .iso-line { fill: none; stroke: var(--anatomy-lo); stroke-width: var(--anatomy-weight); stroke-linecap: round; stroke-linejoin: round; }
+  .crispdm .iso-line[data-tone="hi"] { stroke: var(--anatomy-hi); }
+  .crispdm .iso-line[data-tone="mid"] { stroke: var(--anatomy-mid); }
+  .crispdm .iso-line[data-tone="lo"] { stroke: var(--anatomy-lo); }
+  .crispdm .iso-line[data-tone="faint"] { stroke: var(--anatomy-faint); }
+  .crispdm .iso-line[data-tone="lit"] { stroke: var(--anatomy-lit); stroke-width: 1px; }
+  .crispdm .iso-dots circle { fill: var(--anatomy-dot); stroke: none; opacity: 0.32; }
+  .crispdm .iso-dots[data-tone="hi"] circle { opacity: 0.85; }
+  .crispdm .iso-dots[data-tone="mid"] circle { opacity: 0.45; }
+  .crispdm .iso-dots[data-tone="lo"] circle { opacity: 0.22; }
+  .crispdm .iso-dots[data-tone="lit"] circle { fill: var(--anatomy-lit); opacity: 1; }
+  .crispdm .iso-face-text { fill: var(--anatomy-hi); font-family: var(--anatomy-mono); letter-spacing: 0.04em; }
+  .crispdm figcaption { display: flex; flex-wrap: nowrap; white-space: nowrap; justify-content: space-between; gap: 0.2rem 0.8rem; width: 100%; font: 0.68rem/1.3 var(--font-mono); color: var(--muted); }
+  .crispdm-title { letter-spacing: 0.14em; text-transform: uppercase; }
+  .crispdm-readout { color: var(--text); font-variant-numeric: tabular-nums; }
+  .crispdm .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) {
+    .crispdm [data-lamp], .crispdm [data-layer], .crispdm [data-beacon] { transition: none !important; }
+  }
+</style>

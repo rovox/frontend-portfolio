@@ -1,147 +1,162 @@
 ---
 import { Picture } from 'astro:assets';
+import CrispDm from './design/CrispDm.astro';
+import IsoLoop from './design/IsoLoop.astro';
+import Iridescent from './design/Iridescent.astro';
 import ContourUpper from './design/hero-contour-upper.svg';
 import ContourLower from './design/hero-contour-lower.svg';
-import Stage from './design/hero-stage.svg';
-import photo from '../assets/profesional_photo.jpg';
+import photo from '../assets/portrait-tie.png';
 import { getSummary } from '../data/summary';
 import { useTranslations, localizePath } from '../i18n/ui';
 
 const locale = Astro.currentLocale;
 const t = useTranslations(locale);
 const { name, city, country, email } = getSummary(locale);
-const year = new Date().getFullYear();
-/* Images 2 and 3 of the viewer (Main.dc.html): local project captures. */
-const captures = ['/previews/arkmusic3d.webp', '/previews/tilinkapage.webp'];
-const facts = [
-  { label: t('hero.specialty'), value: 'Web · Mobile · Data' },
-  { label: 'Stack', value: 'Astro · TypeScript · Python' },
-  { label: t('about.location'), value: `${city}, ${country}` },
-  { label: t('hero.available'), value: t('hero.languages') },
-];
+const figs = [
+  { key: 'arch', src: '/figures/arch.svg', at: [0, 30, 46, 60, 78, 100] },
+  { key: 'ux', src: '/figures/ux.svg', at: [0, 20, 56, 100] },
+  { key: 'sdlc', src: '/figures/sdlc.svg', at: [0, 14, 32, 50, 68, 86, 100] },
+  { key: 'transformer', src: '/figures/transformer.svg', at: [0, 20, 54, 70, 100] },
+] as const;
+// Cada rótulo es visible entre dos puntos del ciclo de 9 s de la figura.
+const steps = figs.map((f) => {
+  const labels = t(`fig.${f.key}.steps` as 'fig.arch.steps').split('|');
+  return labels.map((text, i) => ({ text, from: f.at[i], to: f.at[i + 1] }));
+});
+const stepCss = steps.map((list, n) => list.map((s, i) => `@keyframes st${n}${i}{0%,${s.from}%{opacity:0}${s.from + 0.01}%,${s.to - 0.01}%{opacity:1}${s.to}%,100%{opacity:0}}`).join('')).join('');
 ---
 
 <section id="home" class="section hero">
   <div class="container hero-grid">
     <div class="hero-copy">
       <ContourUpper class="contour contour-upper" aria-hidden="true" />
-      <p class="role bevel">{t('splash.role')}</p>
-      <h1>{name}</h1>
-      <p class="intro">{t('hero.intro')}</p>
-      <div class="actions">
+      <p class="role bevel reveal" style="--d:0">{t('splash.role')}</p>
+      <h1 class="reveal" style="--d:1">{name}</h1>
+      <p class="intro reveal" style="--d:2">{t('hero.intro')}</p>
+      <div class="actions reveal" style="--d:3">
         <a class="btn chrome" href={localizePath('/projects/', locale)}>{t('page.projects')}</a>
         <a class="btn bevel" href={localizePath('/contact/', locale)}>{t('page.contact')}</a>
       </div>
+
+      <div class="profile glass morph-a reveal" style="--d:4">
+        <a class="profile-link" href={localizePath('/about/', locale)}>{t('hero.profile')}</a>
+        <dl>
+          <div><dt>{t('hero.specialty')}</dt><dd>Web · Mobile · Data</dd></div>
+          <div><dt>Stack</dt><dd>PERN · Flutter · Python/ML</dd></div>
+          <div><dt>{t('about.location')}</dt><dd>{city}, {country}</dd></div>
+          <div><dt>{t('hero.available')}</dt><dd>{t('hero.languages')}</dd></div>
+        </dl>
+        <p class="fact-email"><span>{t('hero.email')}</span><a href={`mailto:${email}`}>{email}</a></p>
+        <Iridescent class="irid-card" phase={0.4} />
+      </div>
       <ContourLower class="contour contour-lower" aria-hidden="true" />
     </div>
+
     <div class="hero-media">
-      <figure class="stage" data-hero-viewer>
-        <Stage class="stage-art" aria-hidden="true" />
+      <div class="mosaic">
         <div class="hero-photo">
           <span class="portrait-fallback" aria-hidden="true">JV</span>
-          <div class="slide" data-slide>
-            <Picture src={photo} alt={t('hero.photoAlt')} widths={[360, 580, 800]}
-              sizes="(max-width: 720px) 80vw, 36vw" formats={['avif', 'webp']}
-              fallbackFormat="jpg" loading="eager" fetchpriority="high" decoding="async" onerror="this.hidden = true" />
-          </div>
-          {captures.map((src) => (
-            <div class="slide capture" data-slide hidden>
-              <img {src} alt={t('hero.imageWork')} width="960" height="458" loading="lazy" decoding="async" />
-            </div>
-          ))}
+          <Picture src={photo} alt={t('hero.photoAlt')} widths={[480, 800, 1100]}
+            sizes="(max-width: 720px) 100vw, 40vw" formats={['avif', 'webp']}
+            fallbackFormat="png" loading="eager" fetchpriority="high" decoding="async" onerror="this.hidden = true" />
+          <span class="ghost" aria-hidden="true">FULL·STACK</span>
         </div>
-        <div class="dots" data-dots hidden>
-          {[1, 2, 3].map((n) => (
-            <button type="button" aria-label={`${t('hero.showImage')} ${n}`} aria-pressed={n === 1 ? 'true' : 'false'}><i></i></button>
+        <Iridescent class="irid-big" phase={0} />
+        <div class="cells">
+          {figs.map((f, i) => (
+            <figure class={`cell cell-${f.key} reveal`} style={`--d:${i + 2}`}>
+              <figcaption>{t(`fig.${f.key}` as 'fig.arch')}</figcaption>
+              <IsoLoop src={f.src} />
+              <p class="step" aria-hidden="true">{steps[i].map((st, j) => <span style={`animation-name:st${i}${j}`}>{st.text}</span>)}</p>
+              <span class="sr-only">{t(`fig.${f.key}.alt` as 'fig.arch.alt')}</span>
+            </figure>
           ))}
+          <div class="cell cell-crisp reveal" style="--d:6"><span class="cell-label">CRISP-DM</span><CrispDm /></div>
         </div>
-      </figure>
-      <div class="profile glass morph-a">
-        <a class="profile-link" href={localizePath('/about/', locale)}>
-          <span>{t('hero.profile')}</span><span class="profile-year">{year}</span>
-        </a>
-        <dl>
-          {facts.map(({ label, value }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
-          <div class="fact-email"><dt>{t('hero.email')}</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>
-        </dl>
       </div>
     </div>
   </div>
 </section>
 
-<script>
-  import { defineModule } from '../utils/lifecycle';
-
-  defineModule('hero-viewer', () => {
-    const viewer = document.querySelector<HTMLElement>('[data-hero-viewer]');
-    const dots = viewer?.querySelector<HTMLElement>('[data-dots]');
-    if (!viewer || !dots) return;
-    const slides = [...viewer.querySelectorAll<HTMLElement>('[data-slide]')];
-    const buttons = [...dots.querySelectorAll<HTMLButtonElement>('button')];
-    const listeners = new AbortController();
-    const show = (index: number) => {
-      slides.forEach((slide, i) => { slide.hidden = i !== index; });
-      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-    };
-    buttons.forEach((button, i) => button.addEventListener('click', () => show(i), { signal: listeners.signal }));
-    dots.hidden = false;
-    return () => listeners.abort();
-  });
-</script>
+<style is:inline set:html={stepCss}></style>
 
 <style>
-  .hero { height: 100%; min-height: 0; padding: clamp(0.5rem, 2vw, 2rem); }
-  .hero-grid { display: grid; grid-template-columns: 42fr 58fr; align-items: stretch; height: 100%; width: 100%; padding: 0; gap: 1.2rem; }
-  .hero-copy { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0.5rem; }
-  .contour { position: absolute; width: min(90%, 28rem); height: min(13dvh, 7rem); pointer-events: none; }
-  .contour-upper { top: 0; }
-  .contour-lower { bottom: 0; }
-  .hero-media { align-self: end; display: grid; gap: 0.75rem; }
-  .stage { position: relative; display: grid; justify-items: center; align-items: end; padding-top: 1rem; }
-  .stage-art { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hero-photo { position: relative; width: 69%; max-height: 62dvh; aspect-ratio: 4 / 5; display: grid; place-items: center; background: var(--surface-high); clip-path: polygon(0 100%, 0 19%, 9% 19%, 9% 10%, 20% 10%, 20% 0, 80% 0, 80% 10%, 91% 10%, 91% 19%, 100% 19%, 100% 100%); overflow: hidden; }
-  .portrait-fallback { position: absolute; font: 400 5rem/1 var(--font-display); color: var(--muted); }
-  .slide { position: absolute; inset: 0; animation: slide-in 320ms var(--ease-out); }
-  .slide[hidden] { display: none; }
-  .slide :global(picture) { position: absolute; inset: 0; }
-  .slide :global(img) { width: 100%; height: 100%; display: block; object-fit: cover; }
-  .slide :global(img[hidden]) { display: none; }
-  .capture { background: var(--surface-high); }
-  .capture img { object-position: left top; }
-  @keyframes slide-in { from { opacity: 0; } to { opacity: 1; } }
-  .dots { display: flex; justify-content: center; gap: 0.25rem; position: relative; margin-top: 0.4rem; }
-  .dots[hidden] { display: none; }
-  .dots button { width: 44px; height: 32px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; }
-  .dots i { width: 0.6rem; height: 0.6rem; border-radius: 50%; border: 1px solid var(--outline); background: var(--surface); transition: width 200ms var(--ease-out), background 200ms ease; }
-  .dots [aria-pressed="true"] i { width: 1.5rem; border-radius: var(--radius-full); background: var(--accent); border-color: var(--accent); }
-  .intro { border-top: 1px solid var(--border); padding-top: 0.65rem; line-height: 1.65; max-width: 55ch; color: var(--muted); margin-block: 1.3rem; }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
-  .actions a { border-radius: var(--radius-full); }
-  h1 { font: 400 clamp(2.5rem, 5.2vw, 5.6rem)/0.98 var(--font-display); text-wrap: balance; }
-  .role { display: inline-block; padding: 0.35rem 0.8rem; border-radius: var(--radius-full); color: light-dark(#075a3e, var(--accent)); font-weight: 700; margin-bottom: 1.25rem; }
-  .profile { display: grid; gap: 0.5rem; padding: 0.9rem 1.1rem; }
-  .profile-link { display: flex; justify-content: space-between; align-items: baseline; font: 1.4rem Georgia, serif; padding-bottom: 0.45rem; border-bottom: 1px solid var(--border); }
-  .profile-year { font: 700 1rem var(--font-body); font-variant-numeric: tabular-nums; color: var(--muted); }
-  .profile dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; }
-  .profile dt { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); }
-  .profile dd { font-size: 0.84rem; margin-top: 0.2rem; }
-  .fact-email { grid-column: 1 / -1; padding-top: 0.4rem; border-top: 1px solid var(--border); }
-  .fact-email a { font-weight: 600; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.2em; }
+  .hero { height: 100%; min-height: 0; padding: clamp(0.5rem, 2vw, 2rem); padding-right: 0; }
+  .hero-grid { display: grid; grid-template-columns: 38fr 62fr; align-items: stretch; height: 100%; width: 100%; max-width: none; padding: 0; gap: 1.4rem; }
+  .hero-copy { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0.5rem 0 0.5rem clamp(0rem, 1.5vw, 1.5rem); }
+  .hero-media { position: relative; align-self: center; min-width: 0; }
 
-  /* MovilA order: images → role → title → phrase → facts → actions */
+  .contour { position: absolute; left: 0; width: min(100%, 27rem); height: auto; pointer-events: none; }
+  .contour-upper { top: 0; } .contour-lower { bottom: 0; }
+
+  .mosaic { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 6px; aspect-ratio: 1.12; max-height: 84dvh; width: 100%; margin-left: auto; isolation: isolate; }
+  .hero-photo { grid-area: 1 / 1 / 3 / 3; position: relative; background: var(--surface-high); overflow: hidden; }
+  .hero-photo :global(picture), .hero-photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
+  .hero-photo :global(img[hidden]) { display: none; }
+  .portrait-fallback { position: absolute; inset: 0; display: grid; place-items: center; font: 400 5rem/1 var(--font-display); color: var(--muted); }
+  .ghost { position: absolute; left: 0.6rem; bottom: 4%; z-index: 3; writing-mode: vertical-rl; rotate: 180deg; font: 400 clamp(2rem, 4.2vw, 3.8rem)/1 var(--font-display); color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / 0.7); opacity: 0.8; pointer-events: none; }
+
+  :global(.irid-big) { position: absolute; width: 26%; left: 49%; top: 41%; z-index: 4; filter: drop-shadow(0 0.8rem 1rem rgb(0 0 0 / 0.25)); }
+
+  .cells { display: contents; }
+  .cell { position: relative; margin: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; background: var(--surface); padding: 0.2rem; }
+  .cell figcaption, .cell-label { position: absolute; top: 0.4rem; left: 0.55rem; z-index: 1; font: 0.6rem/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .cell-arch { grid-area: 1 / 3; } .cell-ux { grid-area: 2 / 3; }
+  .cell-sdlc { grid-area: 3 / 1; } .cell-transformer { grid-area: 3 / 2; } .cell-crisp { grid-area: 3 / 3; }
+  .cell-crisp :global(.crispdm) { margin: 0; }
+  .cell-label { position: absolute; top: 0.4rem; left: 0.55rem; z-index: 1; font: 0.6rem/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .cell-crisp :global(.crispdm-title) { display: none; }
+  .cell-crisp :global(figcaption) { position: static; justify-content: flex-start; padding: 0 0.55rem 0.4rem; }
+  .step, .cell-crisp :global(.crispdm-readout) { position: relative; height: 0.9rem; margin: 0; font: 600 0.62rem/0.9rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .cell-crisp :global(.crispdm-readout) { font-weight: 600; }
+  .step { padding-left: 0.55rem; }
+  .step span { position: absolute; left: 0.55rem; opacity: 0; animation: 9s linear infinite paused; }
+  .cell:global([data-ready]) .step span { animation-play-state: running; }
+  .cell:has(:global([data-paused])) .step span { animation-play-state: paused !important; }
+  @media (prefers-reduced-motion: reduce) { .step span { animation: none; } .step span:first-child { opacity: 1; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-splash="pending"]) .reveal { opacity: 0; }
+    :global(html[data-splash="done"]) .reveal { animation: reveal-up 750ms var(--ease-out) both; animation-delay: calc(var(--d, 0) * 90ms); }
+  }
+  @keyframes reveal-up { from { opacity: 0; transform: translateY(1.4rem); } to { opacity: 1; transform: none; } }
+
+  .intro { border-top: 1px solid var(--border); padding-top: 0.6rem; line-height: 1.6; max-width: 48ch; color: var(--muted); margin-block: 0.9rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .actions a { border-radius: var(--radius-full); }
+  h1 { font: 400 clamp(2.4rem, 3.9vw, 4.6rem)/0.98 var(--font-display); text-wrap: balance; }
+  .role { display: inline-block; padding: 0.35rem 0.8rem; border-radius: var(--radius-full); color: light-dark(#075a3e, var(--accent)); font-weight: 700; margin-bottom: 1.1rem; }
+
+  /* Profile: horizontal facts split by vertical rules. */
+  .profile { position: relative; margin-top: clamp(0.8rem, 2.5dvh, 1.6rem); width: min(100%, 34rem); padding: 0.7rem 0.9rem 0.6rem; font-size: 0.74rem; line-height: 1.4; }
+  .profile-link { display: block; font: 700 0.62rem/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.55rem; }
+  .profile dl { display: grid; grid-template-columns: repeat(4, auto); margin: 0; }
+  .profile dl > div { padding-inline: 0.7rem; border-left: 1px solid var(--border); min-width: 0; }
+  .profile dl > div:first-child { padding-left: 0; border-left: 0; }
+  .profile dt { font: 0.58rem/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .profile dd { margin: 0; font-weight: 600; color: var(--text); }
+  .fact-email { margin: 0.55rem 0 0; padding-top: 0.5rem; border-top: 1px solid var(--border); display: flex; gap: 0.8rem; align-items: baseline; }
+  .fact-email span { font: 0.58rem/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .fact-email a { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+  :global(.irid-card) { position: absolute; width: 4.2rem; right: -1.2rem; top: -1.8rem; }
+
   @media (max-width: 720px) {
+    .hero { padding-right: clamp(0.5rem, 2vw, 2rem); }
     .hero-grid { display: flex; flex-direction: column; gap: 0.55rem; padding-inline: 0.45rem; }
     .hero-copy, .hero-media { display: contents; }
-    .stage { order: 1; padding-top: 0.4rem; }
-    .contour-upper { position: static; order: 2; height: 1.6rem; align-self: center; }
-    .contour-lower { display: none; }
+    .contour { display: none; }
+    .mosaic { order: 1; display: flex; flex-direction: column; aspect-ratio: auto; max-height: none; }
+    .hero-photo { aspect-ratio: 1; max-height: 42dvh; width: 100%; }
+    :global(.irid-big) { display: none; }
+    .cells { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; }
+    .cell { flex: 0 0 78%; scroll-snap-align: start; aspect-ratio: 1.2; }
     .role { order: 3; margin: 0 auto; font-size: 0.75rem; }
     h1 { order: 4; font-size: clamp(1.85rem, 8vw, 3.2rem); text-align: center; }
     .intro { order: 5; margin: 0 auto; text-align: center; }
-    .profile { order: 6; padding: 0.5rem 0.7rem; font-size: 0.75rem; }
-    .profile dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .actions { order: 7; gap: 0.35rem; }
-    .actions a { min-height: 40px; padding: 0.35rem 0.9rem; font-size: 0.8rem; }
-    .hero-photo { max-height: 30dvh; }
+    .profile { order: 6; width: 100%; }
+    .profile dl { grid-template-columns: 1fr 1fr; row-gap: 0.5rem; }
+    .profile dl > div:nth-child(3) { padding-left: 0; border-left: 0; }
+    .actions { order: 7; gap: 0.35rem; justify-content: center; }
+    .actions a { min-height: 40px; padding: 0.35rem 0.9rem; font-size: 0.74rem; }
   }
 </style>

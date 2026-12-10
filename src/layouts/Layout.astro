@@ -7,17 +7,17 @@ import LoadingScreen from '../components/LoadingScreen.astro';
 
 import '@fontsource-variable/dm-sans/wght.css';
 import '@fontsource/pirata-one/latin-400.css';
+import dmSansLatin from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
-  splash?: boolean;
   description?: string;
   image?: string;
   type?: 'website' | 'profile' | 'article';
   jsonLd?: Record<string, unknown>[];
 }
 
-const { title, description, image, type, jsonLd, splash = false } = Astro.props;
+const { title, description, image, type, jsonLd } = Astro.props;
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
 ---
@@ -26,6 +26,7 @@ const t = useTranslations(lang);
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href={dmSansLatin} as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <SEO {title} {description} {image} {type} {jsonLd} />
@@ -53,7 +54,7 @@ const t = useTranslations(lang);
       <Navbar />
     </header>
     
-    {splash && <LoadingScreen />}
+    <LoadingScreen />
     
     <main class="page" id="main-content">
       <slot />
@@ -129,6 +130,10 @@ const t = useTranslations(lang);
     --text: light-dark(#13231a, #e8ecea);
     --muted: light-dark(#3f5a4b, #a9b1ad);
     --accent: light-dark(#0a7752, #8dbba4);
+    --irid-1: light-dark(#7fd3a6, #5fb98a);
+    --irid-2: light-dark(#b9a7e8, #8f7fd0);
+    --irid-3: light-dark(#f0d9a0, #cdb068);
+    --irid-4: light-dark(#cfd6d2, #7d8b84);
     --on-accent: light-dark(#fff, #0e0f0f);
     --outline: light-dark(#617d6b, #7c8580);
     --error: light-dark(#9d2b25, #ffb4ab);
