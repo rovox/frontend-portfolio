@@ -14,7 +14,7 @@ category: web
 order: 3
 tags: [web]
 role: "Frontend & Flutter Developer (intern)"
-year: "2025 – 2026"
+year: "Nov 2025 – Mar 2026"
 context: "3D web experience built at Tilinka."
 contributions:
   - "Built the 3D web experience with Three.js/WebGL."

@@ -14,7 +14,7 @@ category: web
 order: 3
 tags: [web]
 role: "Desarrollador Frontend y Flutter (pasante)"
-year: "2025 – 2026"
+year: "nov 2025 – mar 2026"
 context: "Experiencia web 3D desarrollada en Tilinka."
 contributions:
   - "Construí la experiencia web 3D con Three.js/WebGL."

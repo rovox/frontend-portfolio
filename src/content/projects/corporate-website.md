@@ -13,7 +13,7 @@ category: web
 order: 7
 tags: [web]
 role: "Frontend & Flutter Developer (intern)"
-year: "2025 – 2026"
+year: "Nov 2025 – Mar 2026"
 context: "Tilinka's corporate site, its main conversion funnel for more than 500 monthly clients."
 contributions:
   - "Built the corporate site frontend in React."

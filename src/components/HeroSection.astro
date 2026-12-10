@@ -116,8 +116,7 @@ const stepCss = steps.map((list, n) => list.map((s, i) => `@keyframes st${n}${i}
   @media (prefers-reduced-motion: reduce) { .step span { animation: none; } .step span:first-child { opacity: 1; } }
 
   @media (prefers-reduced-motion: no-preference) {
-    :global(html[data-splash="pending"]) .reveal { opacity: 0; }
-    :global(html[data-splash="done"]) .reveal { animation: reveal-up 750ms var(--ease-out) both; animation-delay: calc(var(--d, 0) * 90ms); }
+    .reveal { animation: reveal-up 750ms var(--ease-out) both; animation-delay: calc(var(--d, 0) * 90ms); }
   }
   @keyframes reveal-up { from { opacity: 0; transform: translateY(1.4rem); } to { opacity: 1; transform: none; } }
 

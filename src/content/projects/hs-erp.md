@@ -1,7 +1,7 @@
 ---
 title: "H&S Tecnologías — Multi-branch ERP"
 description: "Private ERP in production for 3 branches: inventory, quotes and sales, technical job scheduling and a finance module with daily cash closing."
-technologies: ["NestJS", "React", "MySQL", "GitHub Actions"]
+technologies: ["NestJS", "React", "MySQL", "GitHub Actions", "REST API", "VPS"]
 category: "web"
 order: 1
 tags: ["web"]
@@ -13,7 +13,7 @@ result:
   value: "3"
   label: "branches running the ERP in production, ~10 users"
 contributions:
-  - "Designed, built and shipped the ERP (NestJS, React, MySQL) as the only developer."
-  - "Per-branch inventory, quotes and sales, technical job scheduling and a finance module with daily cash closing."
-  - "Backend and frontend tests, CI with GitHub Actions and deployment on Hostinger."
+  - "Designed, built and shipped the ERP (NestJS, React, MySQL) as the only developer: per-branch inventory, quotes and sales, technical job scheduling and daily cash closing."
+  - "Tests, CI with GitHub Actions, deployment on Hostinger, and domain management to publish websites on a VPS."
+  - "Built pipelines that send the website contact form to email and WhatsApp, integrated with the ERP's REST API."
 ---

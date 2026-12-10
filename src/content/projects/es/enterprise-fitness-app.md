@@ -13,8 +13,10 @@ category: mobile
 order: 2
 tags: [mobile]
 role: "Desarrollador Frontend y Flutter (pasante)"
-year: "2025 – 2026"
+year: "nov 2025 – mar 2026"
 context: "Producto de fitness/salud desarrollado en Tilinka."
 contributions:
-  - "Construí la app en Flutter con Clean Architecture y BLoC."
+  - "Construí la app en Flutter con Clean Architecture y gestión de estado con BLoC."
+  - "Estructuré el código en capas orientadas al dominio y conecté la app con la API REST del producto."
+  - "Entregué el flujo de generación de rutinas con IA dentro de la app."
 ---

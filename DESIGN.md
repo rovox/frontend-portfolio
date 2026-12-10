@@ -30,7 +30,7 @@ DM Sans Variable se usa para lectura, navegación y controles. Pirata One se res
 - Directorio: carpeta con pestaña inclinada, cubo, nombre, stack, una línea, pie «Año · Rol» y «Ver proyecto». Filtros con las categorías traducidas.
 - Ventana de proyecto (compacta, sin botón «Abrir proyecto»): categoría, título y una línea; anterior, siguiente y cerrar; fila Rol · Año · Stack · Equipo con enlaces; arriba, captura y miniaturas junto a Contexto, Problema y Resultado; abajo, Mi aporte, Reto y solución, Proceso y Aprendizajes. En producción cada bloque aparece solo si el Markdown tiene el dato. En `astro dev` los vacíos se ven con borde discontinuo y el texto «Por completar · campo».
 - Trayectoria: carril horizontal con `scroll-snap`, ordenado de hoy hacia el inicio. Cada hito alterna tarjeta y hueco de foto a ambos lados de la línea orgánica. La foto sale de `image` e `imageAlt` del Markdown; sin foto se muestra el año sobre un degradado. La rueda vertical desplaza el carril hasta sus extremos.
-- El splash comparte los tokens del tema y solo aparece cuando el retrato del inicio sigue pendiente al superar el umbral. El botón Saltar, Escape y el límite de espera cierran el diálogo. Respetar `prefers-reduced-motion` en el arranque y en las transiciones.
+- Sin splash: el contenido aparece directamente. Respetar `prefers-reduced-motion` en las transiciones.
 
 ## Efectos (de zip.zip)
 

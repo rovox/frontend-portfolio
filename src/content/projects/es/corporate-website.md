@@ -13,7 +13,7 @@ category: web
 order: 7
 tags: [web]
 role: "Desarrollador Frontend y Flutter (pasante)"
-year: "2025 – 2026"
+year: "nov 2025 – mar 2026"
 context: "Sitio corporativo de Tilinka, su principal embudo de conversión para más de 500 clientes mensuales."
 contributions:
   - "Construí el frontend del sitio corporativo en React."
