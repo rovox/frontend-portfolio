@@ -1,6 +1,6 @@
 # Portfolio Frontend
 
-Portafolio bilingüe en Astro 6 y TypeScript, con HTML prerenderizado y scripts locales. El proyecto se despliega en Cloudflare Workers con `@astrojs/cloudflare`. Vercel genera una vista previa estática con cabecera `noindex`.
+Portafolio bilingüe en Astro 6 y TypeScript, con HTML prerenderizado y scripts locales. Vercel publica la versión de producción. Cloudflare Pages sirve las pruebas con `noindex`. Cloudflare Workers conserva su build con `@astrojs/cloudflare`.
 
 ## Comandos
 
@@ -14,7 +14,7 @@ pnpm generate-types
 pnpm optimize:images   # genera .avif/.webp de public/ (sharp)
 ```
 
-El build de Cloudflare genera páginas prerenderizadas en `dist/client`. El build estático con `VERCEL=1` genera el sitio en `dist`.
+El build de Cloudflare genera páginas prerenderizadas en `dist/client`. El build estático con `VERCEL=1` o `CF_PAGES=1` genera el sitio en `dist`.
 
 ## Diseño e interacciones
 
