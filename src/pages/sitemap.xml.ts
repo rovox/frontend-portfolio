@@ -14,12 +14,11 @@ const pages = [
 ];
 
 export const GET: APIRoute = async () => {
-  const projects = await getCollection('projects');
+  const projects = (await getCollection('projects')).sort((a, b) => a.id.localeCompare(b.id));
   const projectPages = projects.map(({ id }) => ({
     path: `/projects/${encodeURIComponent(id)}/`,
     priority: '0.6',
   }));
-  const lastmod = new Date().toISOString().split('T')[0];
   const urls = [...pages, ...projectPages].flatMap(({ path, priority }) => {
     const en = `${SITE_URL}${path}`;
     const es = `${SITE_URL}/es${path}`;
@@ -30,7 +29,6 @@ export const GET: APIRoute = async () => {
     return [en, es].map(
       (loc) => `  <url>
     <loc>${loc}</loc>
-    <lastmod>${lastmod}</lastmod>
     <priority>${priority}</priority>${alts}
   </url>`,
     );
