@@ -1,6 +1,6 @@
 ---
 import { getSummary, sameAs } from '../data/summary';
-import { SITE_URL } from '../config';
+import { SITE_INDEXABLE, SITE_URL } from '../config';
 import { alternatePath, toLang } from '../i18n/ui';
 
 interface Props {
@@ -60,13 +60,14 @@ const graph = [
   },
   ...jsonLd,
 ];
-const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+const hideFromIndex = noindex || !SITE_INDEXABLE || path === '/404/' || path === '/404.html/';
 ---
 
 <title>{title}</title>
 <meta name="description" content={metaDescription} />
 <meta name="author" content={summary.name} />
-<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+<meta name="robots" content={hideFromIndex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
 <meta name="theme-color" content="#f3f7f4" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0e0f0f" media="(prefers-color-scheme: dark)" />
 <link rel="canonical" href={canonical} />
@@ -74,7 +75,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
 <link rel="alternate" hreflang="es" href={hrefEs} />
 <link rel="alternate" hreflang="x-default" href={hrefEn} />
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
-<link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+{SITE_INDEXABLE && <link rel="sitemap" type="application/xml" href="/sitemap.xml" />}
 
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={`${summary.name} — Portfolio`} />
