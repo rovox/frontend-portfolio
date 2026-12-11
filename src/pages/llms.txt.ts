@@ -1,11 +1,14 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
+import { getLocalizedCollection } from '../i18n/content';
 import { summary } from '../data/summary';
 
 export const prerender = true;
 
 export const GET: APIRoute = async () => {
-  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  const [projects, spanishProjects] = await Promise.all([
+    getLocalizedCollection('projects', 'en'),
+    getLocalizedCollection('projects', 'es'),
+  ]);
   const lines = [
     `# ${summary.name}`,
     '',
@@ -32,7 +35,13 @@ export const GET: APIRoute = async () => {
     '',
     ...projects.map(
       (p) =>
-        `- [${p.data.title}](${summary.site}/projects/${p.id}/): ${p.data.description}`,
+        `- [${p.data.title}](${summary.site}/projects/${encodeURIComponent(p.id)}/): ${p.data.description}`,
+    ),
+    '',
+    '## Proyectos en español',
+    '',
+    ...spanishProjects.map(
+      (p) => `- [${p.data.title}](${summary.site}/es/projects/${encodeURIComponent(p.id)}/): ${p.data.description}`,
     ),
     '',
     '## Profiles',
