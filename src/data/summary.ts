@@ -23,7 +23,7 @@ export const summary = {
     'Computer science engineer building immersive, performant web, mobile and desktop experiences with React, TypeScript, Python, WebGL and GSAP.',
   /** One-paragraph, answer-first summary for humans, search snippets and LLMs. */
   short:
-    'Jose Roberto Vargas Orellana is a software engineer and data scientist from Cochabamba, Bolivia. He builds full-stack web, mobile and desktop products with React, TypeScript, Python and SQL, plus 3D/WebGL and machine-learning projects.',
+    'Jose Roberto Vargas Orellana is a full-stack developer from Cochabamba, Bolivia. He designed and shipped the ERP used across three H&S Tecnologías branches, builds Flutter apps and applies data analysis to operational decisions.',
   knowsAbout: [
     'Full-stack development',
     'React',
@@ -61,7 +61,7 @@ export const glance: ReadonlyArray<{ q: string; a: string }> = [
 ];
 
 const shortEs =
-  'Jose Roberto Vargas Orellana es ingeniero de software y científico de datos de Cochabamba, Bolivia. Construye productos full-stack web, móviles y de escritorio con React, TypeScript, Python y SQL, además de proyectos 3D/WebGL y de machine learning.';
+  'Jose Roberto Vargas Orellana es desarrollador full-stack de Cochabamba, Bolivia. Diseñó y puso en producción el ERP de tres sucursales de H&S Tecnologías, desarrolla apps con Flutter y aplica análisis de datos a decisiones operativas.';
 
 const glanceEs: ReadonlyArray<{ q: string; a: string }> = [
   { q: '¿Quién es?', a: `${summary.name} — desarrollador de software, científico de datos e ingeniero Full Stack Web/Móvil/Escritorio.` },

@@ -7,7 +7,7 @@ import { localizePath, useTranslations, type UIKey } from '../../i18n/ui';
 
 const locale = Astro.currentLocale;
 const t = useTranslations(locale);
-const projects = (await getLocalizedCollection('projects', locale)).map((project) => ({
+const projects = (await getLocalizedCollection('projects', locale)).filter(({ data }) => data.featured).map((project) => ({
   project, href: localizePath(`/projects/${project.id}/`, locale),
 }));
 const label = (category: string) => t(`category.${category}` as UIKey);
@@ -17,7 +17,7 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
 <Layout title={t('page.projects')} description={t('projects.note')}>
   <section class="container editorial-page" data-project-directory>
     <header class="directory-header">
-      <h1 class="ctype">{t('page.projects')}</h1>
+      <h1>{t('page.projects')}</h1>
       <div class="filters" data-filters hidden>
         <button type="button" class="filter-chip bevel" data-filter="" aria-pressed="true">{t('filter.all')}</button>
         {categories.map((category) => <button type="button" class="filter-chip bevel" data-filter={category} aria-pressed="false">{label(category)}</button>)}
@@ -25,26 +25,26 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
     </header>
     <ul class="directory">
       {projects.map(({ project, href }) => {
-        const { title, description, technologies, year, role, category } = project.data;
+        const { title, description, technologies, year, role, category, preview, githubUrl, liveUrl } = project.data;
         const footer = [year, role].filter(Boolean).join(' · ');
         return (
           <li class="folder" data-category={category}>
             <span class="folder-tab">{label(category)}</span>
             <div class="folder-sheet">
+              {preview && <img class="folder-preview" src={preview} width="640" height="300" alt="" loading="lazy" decoding="async" />}
               <div class="folder-heading">
-                <svg width="38" height="38" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                  <polygon points="18,5 32,12 18,19 4,12" fill="var(--accent)" stroke="var(--outline)" />
-                  <polygon points="4,12 18,19 18,31 4,24" fill="var(--surface-high)" stroke="var(--outline)" />
-                  <polygon points="32,12 18,19 18,31 32,24" fill="color-mix(in srgb, var(--accent) 55%, var(--surface))" stroke="var(--outline)" />
-                </svg>
-                <div>
-                  <h2><a {href}>{title}</a></h2>
-                  <p class="stack">{technologies.slice(0, 4).join(' · ')}</p>
-                </div>
+                <h2><a {href}>{title}</a></h2>
+                <p class="stack">{technologies.slice(0, 4).join(' · ')}</p>
               </div>
               <p class="summary">{description}</p>
               <div class="folder-foot">
-                <span>{footer}</span>
+                <span class="folder-meta">{footer}</span>
+                {githubUrl && (
+                  <a class="evidence" href={githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('projects.githubAria')} · ${title}`}>
+                    <img src="/icons/github-outline.svg" width="17" height="17" alt="" /> GitHub <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {liveUrl && <a class="evidence" href={liveUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('projects.liveAria')} · ${title}`}>{t('projects.live')} <span aria-hidden="true">↗</span></a>}
                 <button type="button" class="open" data-preview={href} hidden>{t('project.view')} <span aria-hidden="true">→</span></button>
                 <a class="open no-js" {href}>{t('project.view')} <span aria-hidden="true">→</span></a>
               </div>
@@ -116,7 +116,6 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
         if (!dialog!.open) dialog!.showModal();
       } else if (dialog!.open) {
         dialog!.close();
-        content!.replaceChildren();
         opener?.focus();
       }
     }
@@ -174,7 +173,7 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
 
 <style>
   .directory-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.75rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border); }
-  .directory-header h1 { margin: 0; }
+  .directory-header h1 { margin: 0; font: 750 clamp(2.5rem, 6vw, 4.4rem)/1.05 var(--font-body); }
   .filters { display: flex; flex-wrap: wrap; gap: 0.45rem; }
   .filters[hidden] { display: none; }
   .filter-chip { margin: 0; padding: 0.45rem 1rem; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -191,15 +190,13 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
   .folder { transition: transform 140ms var(--ease-out); }
   .folder:hover, .folder:focus-within { transform: translate(-2px, -2px); }
   .folder:hover .folder-sheet, .folder:focus-within .folder-sheet { border-color: var(--text); box-shadow: 8px 8px 0 0 var(--iso-shadow-active); }
-  .folder:hover svg polygon:first-child, .folder:focus-within svg polygon:first-child { fill: var(--text); }
   @media (prefers-reduced-motion: reduce) { .folder:hover, .folder:focus-within { transform: none; } }
-  .folder-heading { display: flex; gap: 0.9rem; align-items: start; }
-  .folder-heading svg { flex: none; margin-top: 0.15rem; }
-  .folder-heading h2 { font: 400 clamp(1.45rem, 2.2vw, 1.85rem)/1.1 var(--font-display); }
-  .folder-heading a { position: relative; z-index: 1; text-decoration: none; }
+  .folder-preview { display: block; width: 100%; height: auto; aspect-ratio: 640 / 310; object-fit: contain; background: var(--surface-high); border: 1px solid var(--border); border-radius: var(--radius-md); }
+  .folder-heading h2 { font: 720 clamp(1.3rem, 2.2vw, 1.75rem)/1.16 var(--font-body); }
+  .folder-heading a { text-decoration: none; }
   .stack { margin-top: 0.3rem; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .summary { color: var(--muted); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .folder-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .summary { color: var(--muted); line-height: 1.55;  }
+  .folder-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.7rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .open { flex: none; white-space: nowrap; margin-inline-start: auto; display: inline-flex; align-items: center; gap: 0.4rem; background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid var(--accent); border-radius: var(--radius-full); padding: 0.4rem 1rem; min-height: 40px; font: 600 0.8rem var(--font-body); letter-spacing: 0.02em; text-transform: none; color: light-dark(var(--text), #f1f6f3); box-shadow: 0 0 0 0 transparent; cursor: pointer; transition: background 140ms var(--ease-out), box-shadow 140ms var(--ease-out), color 140ms var(--ease-out); }
   .open:hover, .open:focus-visible, .folder:hover .open { background: var(--accent); color: light-dark(#fff, #0e1210); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); }
   .open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -207,7 +204,19 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
   .folder-heading h2 a:hover { text-decoration-color: var(--accent); }
   .open[hidden], .js .no-js { display: none; }
   @media (max-width: 720px) { .folder-sheet { padding: 1.1rem 1rem 0.9rem; } .folder-foot { flex-wrap: wrap; gap: 0.6rem; } .folder-foot > :first-child { flex: 1 1 100%; } .open { width: 100%; justify-content: center; } }
-  button.open::after { content: ''; position: absolute; inset: 0; }
+  .folder-meta { flex-basis: 100%; }
+  .evidence { display: inline-flex; min-height: 40px; align-items: center; gap: 0.35rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0; color: var(--text); text-transform: none; text-decoration: underline; text-underline-offset: 0.2em; }
+  .evidence img { filter: var(--icon-filter, none); }
+  :global([data-theme="dark"]) .evidence img { filter: brightness(0) invert(1); }
+  .window {
+    opacity: 0;
+    transform: translateY(0.55rem) scale(0.99);
+    transition: opacity 170ms var(--ease-out), transform 210ms var(--ease-out),
+      display 210ms allow-discrete, overlay 210ms allow-discrete;
+  }
+  .window[open] { opacity: 1; transform: none; }
+  @starting-style { .window[open] { opacity: 0; transform: translateY(0.55rem) scale(0.99); } }
+  @media (prefers-reduced-motion: reduce) { .window { transition: none; transform: none; } }
 
   dialog { position: fixed; inset: 0; margin: auto; width: min(94vw, 68rem); max-height: 92dvh; padding: clamp(1rem, 2.5vw, 2rem); border-radius: 2rem; color: var(--text); }
   dialog::backdrop { background: rgb(14 15 15 / 0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }

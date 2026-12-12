@@ -59,6 +59,8 @@ const projects = defineCollection({
     liveUrl: z.string().url().optional(),
     blogUrl: z.string().url().optional(),
     preview: z.string().optional(),
+    previewCaption: z.string().optional(),
+    featured: z.boolean().default(false),
     category: z.enum(['web', 'blockchain', 'mobile', 'design', 'desktop', 'data']),
     tags: z.array(z.string()).default([]),
     order: z.number(),
@@ -66,7 +68,10 @@ const projects = defineCollection({
     role: z.string().optional(),
     year: z.string().optional(),
     /** Up to 3 extra local images (paths under /public) after the main preview. */
-    gallery: z.array(z.string().startsWith('/')).max(3).optional(),
+    gallery: z.array(z.union([
+      z.string().startsWith('/'),
+      z.object({ src: z.string().startsWith('/'), caption: z.string() }),
+    ])).max(3).optional(),
     problem: z.string().optional(),
     result: z.object({ value: z.string(), label: z.string() }).optional(),
     contributions: z.array(z.string()).max(3).optional(),

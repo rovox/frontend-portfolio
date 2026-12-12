@@ -8,10 +8,10 @@ technologies:
   - GSAP
   - React
   - Vite
-liveUrl: http://arkmusic.studio/
 preview: /previews/arkmusic3d.webp
 category: web
-order: 3
+order: 5
+featured: true
 tags: [web]
 role: "Desarrollador Frontend y Flutter (pasante)"
 year: "nov 2025 – mar 2026"
@@ -19,4 +19,5 @@ context: "Experiencia web 3D desarrollada en Tilinka."
 contributions:
   - "Construí la experiencia web 3D con Three.js/WebGL."
   - "Optimicé el renderizado WebGL (animaciones, efectos) para un rendimiento estable en los servidores del cliente."
+  - "Investigué cómo las personas recorrían la escena y ajusté los iconos, la legibilidad y los controles de navegación."
 ---

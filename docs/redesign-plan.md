@@ -56,3 +56,10 @@ Verificación: `pnpm check` (0 errores) y `pnpm build` (39 páginas, 38 URLs en 
 - **Pendiente:** confirmar tu rol en Berka/MLOps (las fuentes se contradicen) y corregir «4Checks» por ForgeX en el CV en PDF.
 
 Verificación: `pnpm check` (0 errores), `pnpm build` (43 páginas, 42 URLs en el sitemap). Pruebas en Chromium: correo en el Perfil, ventana de Berka (sin etiquetas eliminadas, siguiente, cierre con foco), proyecto de fraude listado, ondas animadas, fondo oscuro neutro con ondas claras, movimiento reducido estático y contacto sin desbordamiento a 390 px.
+
+## Selección de proyectos y sincronización del CV
+
+- H&S abre la selección por la responsabilidad integral del desarrollo y la operación en tres sucursales. Trufi aporta una investigación con datos reales y un caso de mantenimiento y desarrollo web de código abierto.
+- CNMO Capture muestra diseño de un flujo operativo local. ARK Studio y ForgeX muestran trabajo especializado en 3D y Flutter. ohSansi y Dulce Aroma aportan colaboración de ingeniería y diseño con investigación de usuarios.
+- Los ejercicios de aprendizaje automático se agrupan en la formación. Las fichas anteriores conservan sus URL.
+- La trayectoria pasa a listas de experiencia y formación. Los PDF del sitio se regeneran desde el CV base mediante `scripts/sync-cv.sh`.

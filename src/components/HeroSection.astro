@@ -144,18 +144,18 @@ const stepCss = steps.map((list, n) => list.map((s, i) => `@keyframes st${n}${i}
     .hero-grid { display: flex; flex-direction: column; gap: 0.55rem; padding-inline: 0.45rem; }
     .hero-copy, .hero-media { display: contents; }
     .contour { display: none; }
-    .mosaic { order: 1; display: flex; flex-direction: column; aspect-ratio: auto; max-height: none; }
+    .mosaic { order: 5; display: flex; flex-direction: column; aspect-ratio: auto; max-height: none; }
     .hero-photo { aspect-ratio: 1; max-height: 42dvh; width: 100%; }
     :global(.irid-big) { display: none; }
     .cells { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; }
     .cell { flex: 0 0 78%; scroll-snap-align: start; aspect-ratio: 1.2; }
-    .role { order: 3; margin: 0 auto; font-size: 0.75rem; }
-    h1 { order: 4; font-size: clamp(1.85rem, 8vw, 3.2rem); text-align: center; }
-    .intro { order: 5; margin: 0 auto; text-align: center; }
+    .role { order: 0; margin: 0 auto; font-size: 0.75rem; }
+    h1 { order: 1; font-size: clamp(1.85rem, 8vw, 3.2rem); text-align: center; }
+    .intro { order: 2; margin: 0 auto; text-align: center; }
     .profile { order: 6; width: 100%; }
     .profile dl { grid-template-columns: 1fr 1fr; row-gap: 0.5rem; }
     .profile dl > div:nth-child(3) { padding-left: 0; border-left: 0; }
-    .actions { order: 7; gap: 0.35rem; justify-content: center; }
+    .actions { order: 3; gap: 0.35rem; justify-content: center; }
     .actions a { min-height: 40px; padding: 0.35rem 0.9rem; font-size: 0.74rem; }
   }
 </style>

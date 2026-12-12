@@ -32,3 +32,6 @@ pnpm-debug.log*
 # vercel
 .vercel
 .env*
+
+# Local CV checkout or symlink
+/curriculum-vitae
