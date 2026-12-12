@@ -9,7 +9,8 @@ technologies:
   - XP
 githubUrl: https://github.com/IVER-15-07/ohSansi
 category: web
-order: 10
+order: 7
+featured: true
 tags: [web]
 role: "Desarrollador Frontend"
 year: "2025"

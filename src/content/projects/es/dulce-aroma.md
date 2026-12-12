@@ -8,7 +8,8 @@ technologies:
   - User Interviews
   - Prototyping
 category: design
-order: 11.5
+order: 8
+featured: true
 tags: [design]
 role: "Diseñador UI/UX"
 year: "2025"

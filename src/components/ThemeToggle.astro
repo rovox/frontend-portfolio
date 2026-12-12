@@ -18,7 +18,8 @@ const t = useTranslations(Astro.currentLocale);
     const root = document.documentElement;
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')];
     const listeners = new AbortController();
-    let running = false;
+    let transition: ViewTransition | undefined;
+    let requested: HTMLButtonElement | undefined;
 
     function sync() {
       for (const button of buttons) {
@@ -28,7 +29,13 @@ const t = useTranslations(Astro.currentLocale);
 
     async function change(button: HTMLButtonElement) {
       const mode = button.dataset.themeChoice;
-      if (running || (mode !== 'light' && mode !== 'dark') || root.dataset.theme === mode) return;
+      if (mode !== 'light' && mode !== 'dark') return;
+      if (transition) {
+        requested = button;
+        transition.skipTransition();
+        return;
+      }
+      if (root.dataset.theme === mode) return;
       const apply = () => {
         root.dataset.theme = mode;
         try { localStorage.setItem('theme', mode); } catch { /* Current page still updates. */ }
@@ -48,15 +55,20 @@ const t = useTranslations(Astro.currentLocale);
       root.style.setProperty('--theme-y', `${y}px`);
       root.style.setProperty('--theme-radius', `${radius}px`);
       root.dataset.themeReveal = '';
-      running = true;
       try {
-        await document.startViewTransition(apply).finished;
+        transition = document.startViewTransition(apply);
+        // A rapid change can skip the capture before the ready promise settles.
+        void transition.ready.catch(() => {});
+        await transition.finished;
       } catch {
-        apply();
+        if (!listeners.signal.aborted) apply();
       } finally {
         delete root.dataset.themeReveal;
         for (const property of ['--theme-x', '--theme-y', '--theme-radius']) root.style.removeProperty(property);
-        running = false;
+        transition = undefined;
+        const next = requested;
+        requested = undefined;
+        if (next && !listeners.signal.aborted) void change(next);
       }
     }
 
@@ -69,8 +81,9 @@ const t = useTranslations(Astro.currentLocale);
 </script>
 
 <style>
-  .themes { display: flex; gap: 0.125rem; padding: 0.12rem; border: 1px solid var(--border); border-radius: var(--radius-full); }
-  button { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 0; border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; }
+  .themes { display: grid; gap: 0.1rem; padding: 0.15rem; border: 1px solid var(--border); border-radius: var(--radius-full); }
+  button { display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; }
+  button { transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
   button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
   svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 </style>

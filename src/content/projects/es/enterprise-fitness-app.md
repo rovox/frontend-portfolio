@@ -7,10 +7,10 @@ technologies:
   - BLoC
   - DDD
   - REST API
-liveUrl: https://forgex.tilinka.com/
 preview: /previews/forgex.webp
 category: mobile
-order: 2
+order: 6
+featured: true
 tags: [mobile]
 role: "Desarrollador Frontend y Flutter (pasante)"
 year: "nov 2025 – mar 2026"
