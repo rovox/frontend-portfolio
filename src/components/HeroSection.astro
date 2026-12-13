@@ -41,7 +41,7 @@ const stepCss = steps.map((list, n) => list.map((s, i) => `@keyframes st${n}${i}
       <div class="profile glass morph-a reveal" style="--d:4">
         <a class="profile-link" href={localizePath('/about/', locale)}>{t('hero.profile')}</a>
         <dl>
-          <div><dt>{t('hero.specialty')}</dt><dd>Web · Mobile · Data</dd></div>
+          <div><dt>{t('hero.specialty')}</dt><dd>{t('hero.specialtyValue')}</dd></div>
           <div><dt>Stack</dt><dd>PERN · Flutter · Python/ML</dd></div>
           <div><dt>{t('about.location')}</dt><dd>{city}, {country}</dd></div>
           <div><dt>{t('hero.available')}</dt><dd>{t('hero.languages')}</dd></div>
