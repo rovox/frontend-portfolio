@@ -79,18 +79,18 @@ const active = (href: string) => currentPath === href ||
   .wordmark { display: grid; justify-items: center; gap: 0.1rem; padding: 0.35rem 0.4rem; border-bottom: 2px solid var(--text); border-radius: var(--radius-md) var(--radius-md) 0 0; transition: background 160ms ease, color 160ms ease; }
   .wordmark .name { font: 400 1.75rem/1 var(--font-display); letter-spacing: 0.01em; }
   .wordmark .gh { color: var(--muted); }
-  .wordmark .ext { font-size: 0.65rem; color: var(--muted); line-height: 1; }
+  .wordmark .ext { font-size: 0.8rem; color: var(--muted); line-height: 1; }
   .wordmark:hover, .wordmark:focus-visible { background: var(--surface-high); }
   .wordmark:hover .gh, .wordmark:hover .ext { color: var(--text); }
   nav { align-self: center; display: grid; gap: clamp(0px, 1.2dvh, 1rem); width: 100%; justify-items: center; }
-  .nav-link { min-height: 44px; width: 100%; max-width: min(5rem, calc(var(--nav-rail) - 0.6rem)); padding: 0.25rem 0.15rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; color: var(--muted); font-size: clamp(0.63rem, 1.6vw, 0.73rem); border-radius: var(--radius-full); transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+  .nav-link { min-height: 44px; width: 100%; max-width: min(5rem, calc(var(--nav-rail) - 0.6rem)); padding: 0.25rem 0.15rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; color: var(--muted); font-size: clamp(0.75rem, 1.6vw, 0.82rem); border-radius: var(--radius-full); transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
   .rail-icon { line-height: 0; }
   .nav-link.icon-only { width: 44px; }
   .nav-link:hover { background: var(--surface-high); }
   .nav-link[aria-current] { background: linear-gradient(135deg, var(--text), var(--accent)); color: var(--bg); }
   .preferences { display: grid; justify-items: center; gap: 0.5rem; width: 100%; }
   .languages { display: grid; gap: 0.1rem; padding: 0.15rem; border: 1px solid var(--border); border-radius: var(--radius-full); }
-  .languages a { display: grid; place-items: center; width: 2rem; height: 2rem; font-size: 0.7rem; border-radius: 50%; }
+  .languages a { display: grid; place-items: center; width: 2rem; height: 2rem; font-size: 0.8rem; border-radius: 50%; }
   .languages a[aria-current] { background: var(--accent); color: var(--on-accent); }
   @media (max-height: 490px) {
     .rail { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; overflow-y: auto; }

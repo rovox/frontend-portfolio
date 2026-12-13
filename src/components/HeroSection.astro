@@ -89,7 +89,7 @@ const stepCss = steps.map((list, n) => list.map((s, i) => `@keyframes st${n}${i}
   .contour { position: absolute; left: 0; width: min(100%, 27rem); height: auto; pointer-events: none; }
   .contour-upper { top: 0; } .contour-lower { bottom: 0; }
 
-  .mosaic { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 6px; aspect-ratio: 1.12; max-height: 84dvh; width: 100%; margin-left: auto; isolation: isolate; }
+  .mosaic { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 6px; aspect-ratio: 1.12; max-height: 84vh; max-height: 84svh; width: 100%; margin-left: auto; isolation: isolate; }
   .hero-photo { grid-area: 1 / 1 / 3 / 3; position: relative; background: var(--surface-high); overflow: hidden; }
   .hero-photo :global(picture), .hero-photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
   .hero-photo :global(img[hidden]) { display: none; }
@@ -100,14 +100,14 @@ const stepCss = steps.map((list, n) => list.map((s, i) => `@keyframes st${n}${i}
 
   .cells { display: contents; }
   .cell { position: relative; margin: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; background: var(--surface); padding: 0.2rem; }
-  .cell figcaption, .cell-label { position: absolute; top: 0.4rem; left: 0.55rem; z-index: 1; font: 0.6rem/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .cell figcaption, .cell-label { position: absolute; top: 0.4rem; left: 0.55rem; z-index: 1; font: 0.75rem/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   .cell-arch { grid-area: 1 / 3; } .cell-ux { grid-area: 2 / 3; }
   .cell-sdlc { grid-area: 3 / 1; } .cell-transformer { grid-area: 3 / 2; } .cell-crisp { grid-area: 3 / 3; }
   .cell-crisp :global(.crispdm) { margin: 0; }
-  .cell-label { position: absolute; top: 0.4rem; left: 0.55rem; z-index: 1; font: 0.6rem/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .cell-label { position: absolute; top: 0.4rem; left: 0.55rem; z-index: 1; font: 0.75rem/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   .cell-crisp :global(.crispdm-title) { display: none; }
   .cell-crisp :global(figcaption) { position: static; justify-content: flex-start; padding: 0 0.55rem 0.4rem; }
-  .step, .cell-crisp :global(.crispdm-readout) { position: relative; height: 0.9rem; margin: 0; font: 600 0.62rem/0.9rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .step, .cell-crisp :global(.crispdm-readout) { position: relative; min-height: 1rem; margin: 0; font: 600 0.75rem/1rem var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
   .cell-crisp :global(.crispdm-readout) { font-weight: 600; }
   .step { padding-left: 0.55rem; }
   .step span { position: absolute; left: 0.55rem; opacity: 0; animation: 9s linear infinite paused; }
@@ -127,15 +127,15 @@ const stepCss = steps.map((list, n) => list.map((s, i) => `@keyframes st${n}${i}
   .role { display: inline-block; padding: 0.35rem 0.8rem; border-radius: var(--radius-full); color: light-dark(#075a3e, var(--accent)); font-weight: 700; margin-bottom: 1.1rem; }
 
   /* Profile: horizontal facts split by vertical rules. */
-  .profile { position: relative; margin-top: clamp(0.8rem, 2.5dvh, 1.6rem); width: min(100%, 34rem); padding: 0.7rem 0.9rem 0.6rem; font-size: 0.74rem; line-height: 1.4; }
-  .profile-link { display: block; font: 700 0.62rem/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.55rem; }
+  .profile { position: relative; margin-top: clamp(0.8rem, 2.5svh, 1.6rem); width: min(100%, 34rem); padding: 0.7rem 0.9rem 0.6rem; font-size: 0.875rem; line-height: 1.4; }
+  .profile-link { display: block; font: 700 0.8rem/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.55rem; }
   .profile dl { display: grid; grid-template-columns: repeat(4, auto); margin: 0; }
   .profile dl > div { padding-inline: 0.7rem; border-left: 1px solid var(--border); min-width: 0; }
   .profile dl > div:first-child { padding-left: 0; border-left: 0; }
-  .profile dt { font: 0.58rem/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+  .profile dt { font: 0.8rem/1.25 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
   .profile dd { margin: 0; font-weight: 600; color: var(--text); }
   .fact-email { margin: 0.55rem 0 0; padding-top: 0.5rem; border-top: 1px solid var(--border); display: flex; gap: 0.8rem; align-items: baseline; }
-  .fact-email span { font: 0.58rem/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .fact-email span { font: 0.8rem/1.25 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
   .fact-email a { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
   :global(.irid-card) { position: absolute; width: 4.2rem; right: -1.2rem; top: -1.8rem; }
 
@@ -145,17 +145,17 @@ const stepCss = steps.map((list, n) => list.map((s, i) => `@keyframes st${n}${i}
     .hero-copy, .hero-media { display: contents; }
     .contour { display: none; }
     .mosaic { order: 5; display: flex; flex-direction: column; aspect-ratio: auto; max-height: none; }
-    .hero-photo { aspect-ratio: 1; max-height: 42dvh; width: 100%; }
+    .hero-photo { aspect-ratio: 1; max-height: 42svh; width: 100%; }
     :global(.irid-big) { display: none; }
     .cells { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; }
     .cell { flex: 0 0 78%; scroll-snap-align: start; aspect-ratio: 1.2; }
-    .role { order: 0; margin: 0 auto; font-size: 0.75rem; }
+    .role { order: 0; margin: 0 auto; font-size: 0.8rem; }
     h1 { order: 1; font-size: clamp(1.85rem, 8vw, 3.2rem); text-align: center; }
     .intro { order: 2; margin: 0 auto; text-align: center; }
     .profile { order: 6; width: 100%; }
     .profile dl { grid-template-columns: 1fr 1fr; row-gap: 0.5rem; }
     .profile dl > div:nth-child(3) { padding-left: 0; border-left: 0; }
     .actions { order: 3; gap: 0.35rem; justify-content: center; }
-    .actions a { min-height: 40px; padding: 0.35rem 0.9rem; font-size: 0.74rem; }
+    .actions a { min-height: 44px; padding: 0.35rem 0.9rem; font-size: 0.8rem; }
   }
 </style>

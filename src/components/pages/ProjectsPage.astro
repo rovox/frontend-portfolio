@@ -185,7 +185,7 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
   .folder { position: relative; display: grid; grid-template-rows: auto 1fr; min-width: 0; }
   .folder[hidden] { display: none; }
   /* Slanted folder tab */
-  .folder-tab { position: relative; z-index: 1; justify-self: start; margin-inline-start: 0.4rem; margin-bottom: -1px; padding: 0.3rem 1.5rem 0.25rem 1.4rem; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); background: var(--surface-high); border: 1px solid var(--outline); border-bottom: 0; clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%); border-radius: 0.35rem 0.35rem 0 0; }
+  .folder-tab { position: relative; z-index: 1; justify-self: start; margin-inline-start: 0.4rem; margin-bottom: -1px; padding: 0.3rem 1.5rem 0.25rem 1.4rem; font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text); background: var(--surface-high); border: 1px solid var(--outline); border-bottom: 0; clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%); border-radius: 0.35rem 0.35rem 0 0; }
   .folder-sheet { position: relative; display: grid; align-content: start; gap: 0.9rem; padding: 1.4rem 1.5rem 1.1rem; border: 1px solid var(--outline); border-radius: 0 var(--radius-lg) var(--radius-lg) var(--radius-lg); background: var(--surface); box-shadow: 6px 6px 0 0 var(--iso-shadow); transition: box-shadow 140ms var(--ease-out), border-color 140ms var(--ease-out); }
   /* zip.zip isometric folder: the whole folder (tab + sheet) lifts, the hard shadow grows */
   .folder { transition: transform 140ms var(--ease-out); }
@@ -195,9 +195,9 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
   .folder-preview { display: block; width: 100%; height: auto; aspect-ratio: 640 / 310; object-fit: contain; background: var(--surface-high); border: 1px solid var(--border); border-radius: var(--radius-md); }
   .folder-heading h2 { font: 720 clamp(1.3rem, 2.2vw, 1.75rem)/1.16 var(--font-body); }
   .folder-heading a { text-decoration: none; }
-  .stack { margin-top: 0.3rem; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .stack { margin-top: 0.3rem; font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
   .summary { color: var(--muted); line-height: 1.55;  }
-  .folder-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.7rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .folder-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.7rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
   .folder-heading h2 a { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
   .folder-heading h2 a:hover { text-decoration-color: var(--accent); }
   @media (max-width: 720px) { .folder-sheet { padding: 1.1rem 1rem 0.9rem; } .folder-foot { flex-wrap: wrap; gap: 0.6rem; } .folder-foot > :first-child { flex: 1 1 100%; } }
@@ -221,7 +221,7 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
   @starting-style { .window[open] { opacity: 0; transform: translateY(0.55rem) scale(0.99); } }
   @media (prefers-reduced-motion: reduce) { .window { transition: none; transform: none; } }
 
-  dialog { position: fixed; inset: 0; margin: auto; width: min(94vw, 68rem); max-height: 92dvh; padding: clamp(1rem, 2.5vw, 2rem); border-radius: 2rem; color: var(--text); }
+  dialog { position: fixed; inset: 0; margin: auto; width: min(94vw, 68rem); max-height: 92vh; max-height: 92svh; padding: clamp(1rem, 2.5vw, 2rem); border-radius: 2rem; color: var(--text); }
   dialog::backdrop { background: rgb(14 15 15 / 0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
   .dialog-bar { position: absolute; top: clamp(1rem, 2.5vw, 2rem); right: clamp(1rem, 2.5vw, 2rem); z-index: 2; display: flex; gap: 0.5rem; }
   .round { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; font-size: 1rem; }

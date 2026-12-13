@@ -177,7 +177,8 @@ const socials = [
   .contact-section {
     position: relative;
     display: block;
-    min-height: 100dvh;
+    min-height: 100vh;
+    min-height: 100svh;
     padding: 0;
     overflow: hidden;
     isolation: isolate;
@@ -188,11 +189,12 @@ const socials = [
   .contact-layout {
     position: relative;
     box-sizing: border-box;
-    min-height: 100dvh;
+    min-height: 100vh;
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
-    gap: clamp(0.9rem, 3dvh, 2rem);
-    padding: clamp(1rem, 5dvh, 3rem) clamp(1rem, 4.5vw, 4rem) clamp(1rem, 4dvh, 2rem);
+    gap: clamp(0.9rem, 3svh, 2rem);
+    padding: clamp(1rem, 5svh, 3rem) clamp(1rem, 4.5vw, 4rem) clamp(1rem, 4svh, 2rem);
   }
 
   .contact-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5rem 1rem; }
@@ -201,8 +203,8 @@ const socials = [
   .contact-mail:hover { color: var(--accent); }
 
   /* ── Glass card ── */
-  .cta-card { width: 100%; max-width: 35rem; box-sizing: border-box; border-radius: 2.5rem; padding: clamp(1.1rem, 3.5dvh, 2rem) clamp(1.1rem, 3vw, 2.5rem); }
-  .contact-form { display: flex; flex-direction: column; gap: clamp(0.6rem, 1.6dvh, 0.9rem); }
+  .cta-card { width: 100%; max-width: 35rem; box-sizing: border-box; border-radius: 2.5rem; padding: clamp(1.1rem, 3.5svh, 2rem) clamp(1.1rem, 3vw, 2.5rem); }
+  .contact-form { display: flex; flex-direction: column; gap: clamp(0.6rem, 1.6svh, 0.9rem); }
   .cta-desc { font: 400 clamp(1.4rem, 2.1vw, 1.75rem)/1.12 var(--font-display); color: var(--text); margin: 0 0 0.15rem; }
 
   .form-field { display: flex; flex-direction: column; gap: 0.35rem; }

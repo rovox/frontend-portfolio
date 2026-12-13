@@ -9,7 +9,12 @@ const { project } = Astro.props;
 const t = useTranslations(Astro.currentLocale);
 ---
 
-<Layout title={project.data.title} description={project.data.description}>
+<Layout
+  title={project.data.title}
+  description={project.data.description}
+  image={project.data.preview}
+  imageAlt={project.data.previewCaption ?? project.data.title}
+>
   <article class="container editorial-page project-page">
     <a class="btn bevel back" href={localizePath('/projects/', Astro.currentLocale)}><span aria-hidden="true">←</span> {t('page.projects')}</a>
     <div class="window glass">
