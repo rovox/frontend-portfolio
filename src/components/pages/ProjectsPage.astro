@@ -33,20 +33,18 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
             <div class="folder-sheet">
               {preview && <img class="folder-preview" src={preview} width="640" height="300" alt="" loading="lazy" decoding="async" />}
               <div class="folder-heading">
-                <h2><a {href}>{title}</a></h2>
+                <h2><a {href} data-preview={href} aria-haspopup="dialog" aria-label={`${t('project.view')} · ${title}`}>{title}</a></h2>
                 <p class="stack">{technologies.slice(0, 4).join(' · ')}</p>
               </div>
               <p class="summary">{description}</p>
               <div class="folder-foot">
                 <span class="folder-meta">{footer}</span>
                 {githubUrl && (
-                  <a class="evidence" href={githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('projects.githubAria')} · ${title}`}>
+                  <a class="evidence bevel" href={githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('projects.githubAria')} · ${title}`}>
                     <img src="/icons/github-outline.svg" width="17" height="17" alt="" /> GitHub <span aria-hidden="true">↗</span>
                   </a>
                 )}
-                {liveUrl && <a class="evidence" href={liveUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('projects.liveAria')} · ${title}`}>{t('projects.live')} <span aria-hidden="true">↗</span></a>}
-                <button type="button" class="open" data-preview={href} hidden>{t('project.view')} <span aria-hidden="true">→</span></button>
-                <a class="open no-js" {href}>{t('project.view')} <span aria-hidden="true">→</span></a>
+                {liveUrl && <a class="evidence bevel" href={liveUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t('projects.liveAria')} · ${title}`}>{t('projects.live')} <span aria-hidden="true">↗</span></a>}
               </div>
             </div>
             <template data-preview-content={href}>
@@ -58,9 +56,9 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
     </ul>
     <dialog class="glass window" aria-labelledby="quick-project-title">
       <div class="dialog-bar">
-        <button type="button" class="round bevel" data-step="-1" aria-label={t('project.prev')}><span aria-hidden="true">←</span></button>
-        <button type="button" class="round bevel" data-step="1" aria-label={t('project.next')}><span aria-hidden="true">→</span></button>
-        <button type="button" class="round close" data-close aria-label={t('page.close')} autofocus><span aria-hidden="true">✕</span></button>
+        <button type="button" class="round bevel" data-step="-1" aria-label={t('project.prev')} title={t('project.prev')}><span aria-hidden="true">←</span></button>
+        <button type="button" class="round bevel" data-step="1" aria-label={t('project.next')} title={t('project.next')}><span aria-hidden="true">→</span></button>
+        <button type="button" class="round bevel close" data-close aria-label={t('page.close')} title={t('page.close')} autofocus><span aria-hidden="true">✕</span></button>
       </div>
       <div data-preview-body></div>
     </dialog>
@@ -101,10 +99,9 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
     const listeners = new AbortController();
     const { signal } = listeners;
     const directoryPath = location.pathname;
-    const buttons = [...directory.querySelectorAll<HTMLButtonElement>('[data-preview]')];
+    const buttons = [...directory.querySelectorAll<HTMLAnchorElement>('[data-preview]')];
     const templates = [...directory.querySelectorAll<HTMLTemplateElement>('[data-preview-content]')];
-    let opener: HTMLButtonElement | undefined;
-    directory.classList.add('js');
+    let opener: HTMLAnchorElement | undefined;
 
     function syncDialog() {
       const path = history.state?.portfolioPreview;
@@ -125,8 +122,9 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
     }
 
     for (const button of buttons) {
-      button.hidden = false;
-      button.addEventListener('click', () => {
+      button.addEventListener('click', (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
         history.pushState({ ...history.state, portfolioPreview: button.dataset.preview }, '', button.dataset.preview);
         syncDialog();
       }, { signal });
@@ -156,6 +154,9 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault();
       dismiss();
+    }, { signal });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dismiss();
     }, { signal });
     // A capture listener keeps modal history local to this directory.
     window.addEventListener('popstate', (event) => {
@@ -197,15 +198,17 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
   .stack { margin-top: 0.3rem; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .summary { color: var(--muted); line-height: 1.55;  }
   .folder-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.7rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .open { flex: none; white-space: nowrap; margin-inline-start: auto; display: inline-flex; align-items: center; gap: 0.4rem; background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid var(--accent); border-radius: var(--radius-full); padding: 0.4rem 1rem; min-height: 40px; font: 600 0.8rem var(--font-body); letter-spacing: 0.02em; text-transform: none; color: light-dark(var(--text), #f1f6f3); box-shadow: 0 0 0 0 transparent; cursor: pointer; transition: background 140ms var(--ease-out), box-shadow 140ms var(--ease-out), color 140ms var(--ease-out); }
-  .open:hover, .open:focus-visible, .folder:hover .open { background: var(--accent); color: light-dark(#fff, #0e1210); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); }
-  .open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .folder-heading h2 a { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
   .folder-heading h2 a:hover { text-decoration-color: var(--accent); }
-  .open[hidden], .js .no-js { display: none; }
-  @media (max-width: 720px) { .folder-sheet { padding: 1.1rem 1rem 0.9rem; } .folder-foot { flex-wrap: wrap; gap: 0.6rem; } .folder-foot > :first-child { flex: 1 1 100%; } .open { width: 100%; justify-content: center; } }
+  @media (max-width: 720px) { .folder-sheet { padding: 1.1rem 1rem 0.9rem; } .folder-foot { flex-wrap: wrap; gap: 0.6rem; } .folder-foot > :first-child { flex: 1 1 100%; } }
+  .folder-heading a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .folder-heading a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .folder-foot .evidence { position: relative; z-index: 1; }
   .folder-meta { flex-basis: 100%; }
-  .evidence { display: inline-flex; min-height: 40px; align-items: center; gap: 0.35rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0; color: var(--text); text-transform: none; text-decoration: underline; text-underline-offset: 0.2em; }
+  .evidence { position: relative; display: inline-flex; min-height: 44px; align-items: center; gap: 0.4rem; padding: 0.45rem 0.85rem; border: 1px solid var(--bevel-edge); border-radius: var(--radius-full); font-size: 0.85rem; font-weight: 700; letter-spacing: 0; color: var(--text); text-transform: none; text-decoration: none; box-shadow: inset 0 1px 0 var(--bevel-edge), 0 2px 6px light-dark(rgb(19 35 26 / 0.12), rgb(0 0 0 / 0.35)); transition: border-color 140ms var(--ease-out), background 140ms var(--ease-out), transform 140ms var(--ease-out); }
+  .evidence:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bevel)); transform: translateY(-1px); }
+  .evidence:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .evidence { transition: none; } .evidence:hover { transform: none; } }
   .evidence img { filter: var(--icon-filter, none); }
   :global([data-theme="dark"]) .evidence img { filter: brightness(0) invert(1); }
   .window {
@@ -222,7 +225,6 @@ const categories = [...new Set(projects.map(({ project }) => project.data.catego
   dialog::backdrop { background: rgb(14 15 15 / 0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
   .dialog-bar { position: absolute; top: clamp(1rem, 2.5vw, 2rem); right: clamp(1rem, 2.5vw, 2rem); z-index: 2; display: flex; gap: 0.5rem; }
   .round { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; font-size: 1rem; }
-  .close { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
   @media (max-width: 720px) {
     .dialog-bar { position: static; justify-content: flex-end; margin-bottom: 0.5rem; }
     dialog { border-radius: 1.25rem; }

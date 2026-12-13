@@ -6,9 +6,9 @@ category: "data"
 order: 2
 featured: true
 tags: ["data"]
-preview: /previews/trufi-red.webp
-previewCaption: "Análisis exploratorio: red GTFS y consultas agregadas por zona H3."
-gallery: [{"src": "/previews/trufi-tiempo.webp", "caption": "Perfil temporal de las consultas de ruta."}, {"src": "/previews/trufi-evaluacion.webp", "caption": "Consultas observadas frente a las estimadas en las zonas de prueba."}, {"src": "/previews/trufi-prioridades.webp", "caption": "Mapa final de zonas prioritarias para revisión de campo."}]
+preview: /previews/trufi-prioridades.webp
+previewCaption: "Mapa final de las 20 zonas prioritarias para revisar en campo."
+gallery: [{"src": "/previews/trufi-tiempo.webp", "caption": "Perfil temporal de las consultas de ruta."}, {"src": "/previews/trufi-evaluacion.webp", "caption": "Consultas observadas frente a las estimadas en las zonas de prueba."}, {"src": "/previews/trufi-red.webp", "caption": "Análisis exploratorio: red GTFS y consultas por zona H3."}]
 role: "Monografía individual"
 year: "2026"
 context: "Monografía final del Diplomado en Ciencia de Datos (UMSS), defendida en octubre de 2026. Datos: 1,93 millones de consultas de Trufi App (2022–2024), población de Kontur y un GTFS de 141 líneas, sobre 1.381 zonas H3 pobladas."

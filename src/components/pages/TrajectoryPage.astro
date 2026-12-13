@@ -6,11 +6,18 @@ import { localizePath, toLang, useTranslations } from '../../i18n/ui';
 const locale = Astro.currentLocale;
 const es = toLang(locale) === 'es';
 const t = useTranslations(locale);
-const [experiences, education, projects] = await Promise.all([
+const [experiences, education, projects, leadership] = await Promise.all([
   getLocalizedCollection('experiences', locale),
   getLocalizedCollection('education', locale),
   getLocalizedCollection('projects', locale),
+  getLocalizedCollection('leadership', locale),
 ]);
+const professionalExperience = experiences
+  .filter(({ data }) => data.type === 'professional')
+  .sort((a, b) => a.data.order - b.data.order);
+const selectedExperience = experiences
+  .filter(({ data }) => data.type === 'university')
+  .sort((a, b) => a.data.order - b.data.order);
 const projectForExperience: Record<string, string> = {
   'h-s-tecnologias': 'hs-erp',
   'trufi-association': 'trufi-wp-plugin',
@@ -27,15 +34,46 @@ const projectHref = (slug: string) => localizePath(`/projects/${slug}/`, locale)
   <div class="container editorial-page career">
     <h1>{t('page.trajectory')}</h1>
     <section aria-labelledby="career-work">
-      <h2 id="career-work">{t('trajectory.experience')}</h2>
+      <h2 id="career-work">{es ? 'Experiencia profesional' : 'Professional experience'}</h2>
       <ul>
-        {experiences.filter(({ id }) => id in projectForExperience).map(({ id, data }) => (
+        {professionalExperience.map(({ id, data }) => (
           <li>
             <p class="period">{data.period}</p>
             <div>
-              <h3><a href={projectHref(projectForExperience[id])}>{data.company}</a></h3>
+              <h3>{projectForExperience[id] ? <a href={projectHref(projectForExperience[id])}>{data.company}</a> : data.company}</h3>
               <p>{data.role}</p>
               {data.summary && <p class="muted">{data.summary}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section aria-labelledby="career-selected">
+      <h2 id="career-selected">{es ? 'Proyectos y colaboraciones' : 'Projects & collaborations'}</h2>
+      <ul>
+        {selectedExperience.map(({ id, data }) => (
+          <li>
+            <p class="period">{data.period}</p>
+            <div>
+              <h3>{projectForExperience[id] ? <a href={projectHref(projectForExperience[id])}>{data.company}</a> : data.company}</h3>
+              <p>{data.role}</p>
+              {data.summary && <p class="muted">{data.summary}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section aria-labelledby="career-community">
+      <h2 id="career-community">{es ? 'Voluntariado' : 'Volunteering'}</h2>
+      <ul>
+        {leadership.sort((a, b) => a.data.order - b.data.order).map(({ data, body }) => (
+          <li>
+            <p class="period">{data.year}</p>
+            <div>
+              <h3>{data.organization}</h3>
+              <p>{data.role}</p>
+              <p class="muted">{body?.trim()}</p>
+              {data.image && <img class="community-photo" src={data.image} alt={data.imageAlt ?? ''} loading="lazy" />}
             </div>
           </li>
         ))}
@@ -73,6 +111,7 @@ const projectHref = (slug: string) => localizePath(`/projects/${slug}/`, locale)
   ul { list-style: none; border-top: 1px solid var(--border); }
   li { display: grid; grid-template-columns: minmax(7rem, 1fr) 3fr; gap: 0.65rem 1.5rem; padding-block: 0.95rem; border-bottom: 1px solid var(--border); }
   li > div { display: grid; gap: 0.3rem; min-width: 0; }
+  .community-photo { max-width: min(100%, 28rem); height: auto; border-radius: var(--radius-md); }
   .period, .muted { color: var(--muted); }
   .period { font-size: 0.85rem; }
   a { text-decoration: underline; text-underline-offset: 0.19em; text-decoration-color: var(--accent); }

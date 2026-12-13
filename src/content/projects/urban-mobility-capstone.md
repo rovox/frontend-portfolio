@@ -6,9 +6,9 @@ category: "data"
 order: 2
 featured: true
 tags: ["data"]
-preview: /previews/trufi-red.webp
-previewCaption: "Exploratory analysis: GTFS network and route queries aggregated by H3 area."
-gallery: [{"src": "/previews/trufi-tiempo.webp", "caption": "Time profile of route queries."}, {"src": "/previews/trufi-evaluacion.webp", "caption": "Observed versus estimated queries in the held-out areas."}, {"src": "/previews/trufi-prioridades.webp", "caption": "Final map of priority areas for field review."}]
+preview: /previews/trufi-prioridades.webp
+previewCaption: "Final map of 20 priority areas for field review."
+gallery: [{"src": "/previews/trufi-tiempo.webp", "caption": "Time profile of route queries."}, {"src": "/previews/trufi-evaluacion.webp", "caption": "Observed versus estimated queries in the held-out areas."}, {"src": "/previews/trufi-red.webp", "caption": "Exploratory analysis: GTFS network and queries by H3 area."}]
 role: "Individual monograph"
 year: "2026"
 context: "Final monograph of the Data Science Diploma (UMSS), defended in October 2026. Data: 1.93 million Trufi App queries (2022–2024), Kontur population and a GTFS of 141 lines, over 1,381 populated H3 zones."

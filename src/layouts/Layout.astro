@@ -286,6 +286,13 @@ const t = useTranslations(lang);
     overflow: auto;
     overscroll-behavior: contain;
   }
+  @media (max-width: 720px) {
+    body { padding-inline-start: 0; }
+    .page {
+      margin-top: calc(3.5rem + env(safe-area-inset-top));
+      height: calc(100dvh - 7.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
+  }
   .editorial-page { padding: clamp(0.85rem, 3.3vw, 3rem); }
 
   section[id] { scroll-margin-top: 90px; }
